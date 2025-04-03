@@ -162,6 +162,9 @@ end
 
 function Game:startRewardState()
     self.rewards:prepareRewards()
+
+    -- shuffle all cards into draw pile
+    GAME.deck:resetDrawPile()
 end
 
 function Game:handleRewardClick(x, y)

@@ -39,11 +39,24 @@ function Rewards.new()
                         -- TODO: Implement this
                         callback()
                     end,
-                },                { 
+                },                
+                { 
                     name = "Improve your grade",
                     apply = function(callback)
                         GAME.game.grade:updateGrade(3)
                         callback()
+                    end,
+                },
+                { 
+                    name = "Duplicate a card",
+                    apply = function(callback)
+                        GAME.deck.cardSelectionCallback = function(card)
+                            GAME:addCardToDrawPile(card.id)
+                            GAME.deck.cardSelectionCallback = nil
+                            GAME.deck.showDrawPile = false
+                            callback()
+                        end
+                        GAME.deck.showDrawPile = true
                     end,
                 },
                 { 
