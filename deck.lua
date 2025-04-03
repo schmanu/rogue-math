@@ -1,4 +1,6 @@
 local CardLibrary = require("cards/card_library")
+local Assets = require("assets")
+local Shaders = require("shaders")
 
 local Deck = {}
 Deck.__index = Deck
@@ -11,12 +13,14 @@ function Deck.new()
     self.hand = {}
     self.drawPilePosition = {
         x = 12,
-        y = 710,
+        y = 516,
         width = 128,
-        height = 90,
+        height = 188,
+        isHovered = false,
     }
     self.cardLibrary = CardLibrary.new()
     self.lastCardPlayedTime = 0
+    self.showDrawPile = false
     self.autoPlaySpeed = 0.5 -- every .5 seconds a crad is played from the stack
     return self
 end
@@ -172,15 +176,48 @@ function Deck:updateHandPosition()
     end
 end
 
+function Deck:handleDrawPileClick(x,y)
+    -- if the draw pile is clicked, show the remaining cards
+    if self.drawPilePosition.isHovered then
+        self.showDrawPile = not self.showDrawPile
+
+        if not self.showDrawPile then
+            -- iterate over all cards in the draw pile and set them to be temporary
+            for _, card in ipairs(self.drawPile) do
+                card.drawX = self.drawPilePosition.x
+                card.drawY = self.drawPilePosition.y
+                card.x = self.drawPilePosition.x
+                card.y = self.drawPilePosition.y
+            end
+        end
+        return true
+    end
+    return false
+end
+
 function Deck:update(dt)
     self:updateHandPosition()
 
     -- Get mouse position
     local mx, my = love.mouse.getPosition()
+    -- check if mouse is hovering draw pile
+    if mx > self.drawPilePosition.x and mx < self.drawPilePosition.x + self.drawPilePosition.width and my > self.drawPilePosition.y and my < self.drawPilePosition.y + self.drawPilePosition.height then
+        self.drawPilePosition.isHovered = true
+    else
+        self.drawPilePosition.isHovered = false
+    end
+
     -- combine all possible shown cards: hand and reward cards
     local allCards = {}
-    for _, card in ipairs(self.hand) do
-        table.insert(allCards, card)
+    -- if showDrawPile is true, add all cards from the draw pile to the allCards table
+    if self.showDrawPile then
+        for _, card in ipairs(self.drawPile) do
+            table.insert(allCards, card)
+        end
+    elseif GAME.state.gameState == "playing" then
+        for _, card in ipairs(self.hand) do
+            table.insert(allCards, card)
+        end
     end
     if (GAME.game.rewards.rewardState.active) then
         for _, card in ipairs(GAME.game.rewards.rewardState.cards) do
@@ -215,20 +252,82 @@ end
 
 function Deck:draw()
     -- Draw pile
+    local mx, my = love.mouse.getPosition()
     love.graphics.setColor(1, 1, 1)
+    -- use same shader as cards
+    love.graphics.setShader(Shaders.cardShader)
+    local borderColor = {1, 1, 1}
+    Shaders.cardShader:send("borderColor", borderColor)
+    Shaders.cardShader:send("modifierColor", {1, 1, 1, 1})
+    if self.drawPilePosition.isHovered then
+        Shaders.cardShader:send("mousePos", {mx, my})
+    else
+        Shaders.cardShader:send("mousePos", {0, 0})
+    end
+
+    love.graphics.draw(Assets.drawPileSprite, self.drawPilePosition.x, self.drawPilePosition.y)
+    love.graphics.setShader()
+
+
     local drawPileCount = self.drawPile and #self.drawPile or 0
     local discardPileCount = self.discardPile and #self.discardPile or 0
     local handCount = self.hand and #self.hand or 0
-    love.graphics.printf(drawPileCount .. "/" .. discardPileCount + drawPileCount + handCount, self.drawPilePosition.x, self.drawPilePosition.y, self.drawPilePosition.width, "center")
+    love.graphics.printf(drawPileCount .. "/" .. discardPileCount + drawPileCount + handCount, self.drawPilePosition.x, self.drawPilePosition.y + self.drawPilePosition.height + 8, self.drawPilePosition.width, "center")
 
     -- Hand cards
     for i, card in ipairs(self.hand) do
         card:draw()
     end
 
+    -- Draw a tooltip if the draw pile is hovered
+    if self.drawPilePosition.isHovered then
+        love.graphics.setColor(0, 0, 0, 0.8)
+        local padding = 32
+        local tooltipWidth = 512
+        local tooltipHeight = love.graphics.getFont():getHeight() * 4 + padding
+        local tooltipX = self.drawPilePosition.x
+        local tooltipY = self.drawPilePosition.y - 64
+
+        love.graphics.rectangle("fill", tooltipX, tooltipY, tooltipWidth, tooltipHeight)
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.printf("Draw Pile\n\nClick to toggle", tooltipX + 8, tooltipY + padding/2, tooltipWidth, "left")
+    end
+
     -- Auto play stack
     if #self.autoPlayStack > 0 then
         self.autoPlayStack[1]:draw()
+    end
+
+    -- Draw all cards of draw pile in a grid layout in the center of the screen
+    if self.showDrawPile then
+        -- Draw cards in the top area of the screen with a 64 pixel padding
+        local cardSpacing = 100
+        local cardWidth = 60
+        local cardHeight = 90
+        local numCards = #self.drawPile
+        local numRows = math.ceil(numCards / 3)
+        local numCols = 6
+        local padding = 48
+        -- Draw black background
+        love.graphics.setColor(0, 0, 0, 0.8)
+        love.graphics.rectangle("fill", 32, 32, love.graphics.getWidth() - 64, love.graphics.getHeight() - 64)
+        love.graphics.setColor(1, 1, 1, 1)
+        local x = padding
+        local y = padding
+        for i, card in ipairs(self.drawPile) do
+            card.rotation = 0
+            card.drawX = x
+            card.x = x
+            card.drawY = y
+            card.y = y
+            card:draw()
+            x = x + cardWidth + cardSpacing
+            if i % numCols == 0 then
+                x = padding
+                y = y + cardHeight + cardSpacing + padding
+            end
+
+        end
     end
 end
 

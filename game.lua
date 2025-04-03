@@ -188,6 +188,7 @@ end
 
 function Game:update(dt)
     self.grade:update(dt)
+    self.rewards:update(dt)
 end
 
 function Game:reset()
@@ -201,6 +202,9 @@ end
 
 function Game:draw()
     self.grade:draw()
+
+    -- Draw deck and cards
+    GAME.deck:draw()
 
     if GAME.state.gameState == "levelComplete" then
         self.rewards:draw()

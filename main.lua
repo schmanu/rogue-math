@@ -191,7 +191,9 @@ function love.update(dt)
     end
 
     -- Update deck and cards
-    GAME.deck:update(dt)
+    if GAME.state.gameState == "playing" or GAME.state.gameState == "levelComplete" then
+        GAME.deck:update(dt)
+    end
     
     -- Update calculator
     GAME.calculator:update(dt)
@@ -244,8 +246,6 @@ function love.draw()
     -- Draw calculator
     GAME.calculator:draw()
     
-    -- Draw deck and cards
-    GAME.deck:draw()
     
     -- Draw end turn button
     if GAME.endTurnButton.hovered then
@@ -332,6 +332,11 @@ function love.mousepressed(x, y, button)
         -- Check if clicking end turn button
         if GAME.endTurnButton:containsPoint(x, y) then
             GAME.game:onTurnEnd()
+            return
+        end
+
+        -- Check if clicking draw pile
+        if GAME.deck:handleDrawPileClick(x, y) then
             return
         end
     end

@@ -15,7 +15,90 @@ function Rewards.new()
         active = false,
         cards = {},
         modules = {},
-        rewardType = nil,
+        rewardType = nil, -- cards or modules or special
+        specialReward = nil,
+    }
+
+    self.specialRewards = {
+        {
+            name = "combine",
+            init = function(self)
+            end,
+            update = function(self, dt)
+            end,
+            draw = function(self)
+                love.graphics.printf("Combine", 0, 200 + 32, love.graphics.getWidth(), "center")
+                love.graphics.printf("Combine two cards in your deck", 0, 200 + 64, love.graphics.getWidth(), "center", nil, 0.5)
+            end,
+        },
+        {
+            name = "choose",
+            availableOptions = {
+                { 
+                    name = "Improve your grade",
+                    apply = function()
+                        GAME.game.grade:updateGrade(3)
+                    end,
+                },
+                { 
+                    name = "Destroy a card",
+                    apply = function()
+                        
+                    end,
+                },
+                { 
+                    name = "Double a number card's value",
+                    apply = function()
+                        
+                    end,
+                },
+            },
+            options = {},
+            hoveredOption = nil,
+            init = function(self)
+                -- Pick 2 random distinct options
+                local options = {}
+                local availableIndices = {}
+                for i = 1, #self.availableOptions do
+                    table.insert(availableIndices, i)
+                end
+                for i = 1, 2 do
+                    local randomIndex = math.random(1, #availableIndices)
+                    local chosenIndex = availableIndices[randomIndex]
+                    table.remove(availableIndices, randomIndex)
+                    table.insert(options, self.availableOptions[chosenIndex])
+                end
+                self.options = options
+            end,
+            update = function(self)
+                -- get mouse position
+                local mx, my = love.mouse.getPosition()
+                local spacing = 64
+                for i, option in ipairs(self.options) do
+                    -- draw rect around option
+                    if mx > 0 and mx < love.graphics.getWidth() and my > 200 + 256 + (i-1) * spacing and my < 200 + 256 + (i-1) * spacing + 32 then
+                        self.hoveredOption = option
+                    end
+                end
+            end,
+            draw = function(self)
+                love.graphics.printf("Dis or dat", 0, 200 + 32, love.graphics.getWidth(), "center")
+                love.graphics.printf("Choose your bonus", 0 + 32, 200 + 96, love.graphics.getWidth(), "center", nil, 1)
+                local spacing = 64
+                for i, option in ipairs(self.options) do
+                    -- option text width
+                    local textWidth = love.graphics.getFont():getWidth(option.name)
+                    -- draw rect around option
+                    if self.hoveredOption == option then
+                        love.graphics.setColor(0, 0.529, 0.318)
+                    else
+                        love.graphics.setColor(1, 1, 1)
+                    end
+                    love.graphics.printf(option.name, 0, 200 + 256 + (i-1) * spacing, love.graphics.getWidth(), "center")
+                    love.graphics.setColor(1, 1, 1)
+                end
+            end,
+        },
     }
 
     self.rewardCards = {
@@ -51,6 +134,7 @@ function Rewards.new()
         "balance",
         "less_more",
         "tutoring",
+        "chaos",
     }
 
     return self
@@ -62,11 +146,26 @@ function Rewards:prepareRewards()
         self.rewardState.rewardType = "modules"
         self:generateRewardModules()
     else
-        self.rewardState.rewardType = "cards"
-        self:generateRewardCards()
+        -- 20% chance to get a special reward, otherwise cards
+        local random = math.random(1, 5)
+        if GAME.state.level == 1 or random > 1 then
+            self.rewardState.rewardType = "cards"
+            self:generateRewardCards()
+        else
+            self.rewardState.rewardType = "special"
+            self:generateSpecialReward()
+        end
     end
 
     self.rewardState.active = true
+end
+
+function Rewards:generateSpecialReward()
+    local random = math.random(1, #self.specialRewards)
+    self.rewardState.cards = {}
+    self.rewardState.modules = {}
+    self.rewardState.specialReward = self.specialRewards[random]
+    self.rewardState.specialReward.init(self.rewardState.specialReward)
 end
 
 function Rewards:generateRewardCards()
@@ -125,6 +224,12 @@ function Rewards:generateRewardModules()
     self.rewardState.cards = {}
 end
 
+function Rewards:update(dt)
+    if self.rewardState.rewardType == "special" then
+        self.rewardState.specialReward:update(self.rewardState.specialReward, dt)
+    end
+end
+
 function Rewards:draw()
     love.graphics.setColor(0, 0, 0, 0.9)
     love.graphics.rectangle("fill", 32, 200 - 16, love.graphics.getWidth() - 64, 480)
@@ -139,6 +244,11 @@ function Rewards:draw()
         for _, module in ipairs(self.rewardState.modules) do
             module:draw()
         end
+    elseif self.rewardState.rewardType == "special" then
+        love.graphics.setColor(1, 0.639, 0, 1)
+        love.graphics.printf("Special event", 0, 200, love.graphics.getWidth(), "center")
+        love.graphics.setColor(1, 1, 1)
+        self.rewardState.specialReward.draw(self.rewardState.specialReward)
     end
 end
 
@@ -171,6 +281,13 @@ function Rewards:handleRewardClick(x, y)
                 GAME:prepareNextLevel()
                 return true
             end
+        end
+    elseif self.rewardState.rewardType == "special" then
+        if self.rewardState.specialReward.hoveredOption then
+            self.rewardState.specialReward.hoveredOption.apply()
+            self.rewardState.active = false
+            GAME:prepareNextLevel()
+            return true
         end
     end
     return false

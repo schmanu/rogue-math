@@ -51,6 +51,9 @@ function Assets.load()
     -- background
     Assets.backgroundSprite = love.graphics.newImage("sprites/background.png")
 
+    -- draw pile
+    Assets.drawPileSprite = love.graphics.newImage("sprites/drawpile.png")
+
     -- tabs
     Assets.tabs = {
         expanded = love.graphics.newImage("sprites/module_tab_expanded.png"),
