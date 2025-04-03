@@ -22,9 +22,13 @@ function Rewards.new()
     self.specialRewards = {
         {
             name = "combine",
+            hoveredOption = nil,
             init = function(self)
             end,
             update = function(self, dt)
+            end,
+            apply = function(callback)
+                callback()
             end,
             draw = function(self)
                 love.graphics.printf("Combine", 0, 200 + 32, love.graphics.getWidth(), "center")
@@ -36,20 +40,41 @@ function Rewards.new()
             availableOptions = {
                 { 
                     name = "Improve your grade",
-                    apply = function()
+                    apply = function(callback)
                         GAME.game.grade:updateGrade(3)
+                        callback()
                     end,
                 },
                 { 
                     name = "Destroy a card",
-                    apply = function()
-                        
+                    apply = function(callback)
+                        GAME.deck.cardSelectionCallback = function(card)
+                            card:setTemporary(true)
+                            GAME.deck:discardCard(card)
+                            GAME.deck.cardSelectionCallback = nil
+                            GAME.deck.showDrawPile = false
+                            callback()
+                        end
+                        GAME.deck.showDrawPile = true
                     end,
                 },
                 { 
                     name = "Double a number card's value",
-                    apply = function()
-                        
+                    apply = function(callback)
+                        GAME.deck.cardSelectionCallback = function(card)
+                            local cardValue = card.value + card.valueModifier
+                            card:setModifier(cardValue * 2 - card.value)
+                            GAME.deck.cardSelectionCallback = nil
+                            GAME.deck.showDrawPile = false
+                            callback()
+                        end
+                        GAME.deck.showDrawPile = true
+                    end,
+                },
+                { 
+                    name = "Make a card sticky (always in starting hand)",
+                    apply = function(callback)
+                        callback()                        
                     end,
                 },
             },
@@ -78,6 +103,8 @@ function Rewards.new()
                     -- draw rect around option
                     if mx > 0 and mx < love.graphics.getWidth() and my > 200 + 256 + (i-1) * spacing and my < 200 + 256 + (i-1) * spacing + 32 then
                         self.hoveredOption = option
+                    elseif self.hoveredOption == option then
+                        self.hoveredOption = nil
                     end
                 end
             end,
@@ -284,9 +311,10 @@ function Rewards:handleRewardClick(x, y)
         end
     elseif self.rewardState.rewardType == "special" then
         if self.rewardState.specialReward.hoveredOption then
-            self.rewardState.specialReward.hoveredOption.apply()
-            self.rewardState.active = false
-            GAME:prepareNextLevel()
+            self.rewardState.specialReward.hoveredOption.apply(function()
+                self.rewardState.active = false
+                GAME:prepareNextLevel()
+            end)
             return true
         end
     end

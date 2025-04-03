@@ -336,7 +336,7 @@ function love.mousepressed(x, y, button)
         end
 
         -- Check if clicking draw pile
-        if GAME.deck:handleDrawPileClick(x, y) then
+        if GAME.deck:handleClick(x, y) then
             return
         end
     end

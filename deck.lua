@@ -21,6 +21,7 @@ function Deck.new()
     self.cardLibrary = CardLibrary.new()
     self.lastCardPlayedTime = 0
     self.showDrawPile = false
+    self.cardSelectionCallback = nil
     self.autoPlaySpeed = 0.5 -- every .5 seconds a crad is played from the stack
     return self
 end
@@ -176,7 +177,7 @@ function Deck:updateHandPosition()
     end
 end
 
-function Deck:handleDrawPileClick(x,y)
+function Deck:handleClick(x,y)
     -- if the draw pile is clicked, show the remaining cards
     if self.drawPilePosition.isHovered then
         self.showDrawPile = not self.showDrawPile
@@ -191,6 +192,16 @@ function Deck:handleDrawPileClick(x,y)
             end
         end
         return true
+    end
+
+    if self.cardSelectionCallback then
+        -- find a card in the draw pile that contains the point
+        for _, card in ipairs(self.drawPile) do
+            if card:containsPoint(x,y) then
+                self.cardSelectionCallback(card)
+                return true
+            end
+        end
     end
     return false
 end
