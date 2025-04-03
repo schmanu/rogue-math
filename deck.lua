@@ -38,7 +38,9 @@ function Deck:reset()
     end
 
     self:shuffleDrawPile()
-    self:drawCards(GAME.state.handSize)
+
+    -- then draw the rest
+    self:drawCards(GAME.state.handSize - #self.hand)
 end
 
 function Deck:getCardCount()

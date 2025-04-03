@@ -21,24 +21,25 @@ function Rewards.new()
 
     self.specialRewards = {
         {
-            name = "combine",
-            hoveredOption = nil,
-            init = function(self)
-            end,
-            update = function(self, dt)
-            end,
-            apply = function(callback)
-                callback()
-            end,
-            draw = function(self)
-                love.graphics.printf("Combine", 0, 200 + 32, love.graphics.getWidth(), "center")
-                love.graphics.printf("Combine two cards in your deck", 0, 200 + 64, love.graphics.getWidth(), "center", nil, 0.5)
-            end,
-        },
-        {
             name = "choose",
             availableOptions = {
                 { 
+                    name = "Cheat Card - Create a powerful card and reduce grade to E",
+                    apply = function(callback)
+                        -- Create the exp card in hand
+                        GAME:addCardToDrawPile("op_exp")
+                        -- reduce grade to E
+                        GAME.game.grade.grade = math.min(GAME.game.grade.grade, 3)
+                        callback()
+                    end,
+                },  
+                { 
+                    name = "Combine two cards",
+                    apply = function(callback)
+                        -- TODO: Implement this
+                        callback()
+                    end,
+                },                { 
                     name = "Improve your grade",
                     apply = function(callback)
                         GAME.game.grade:updateGrade(3)
@@ -74,7 +75,13 @@ function Rewards.new()
                 { 
                     name = "Make a card sticky (always in starting hand)",
                     apply = function(callback)
-                        callback()                        
+                        GAME.deck.cardSelectionCallback = function(card)
+                            card:setSticky(true)
+                            GAME.deck.cardSelectionCallback = nil
+                            GAME.deck.showDrawPile = false
+                            callback()
+                        end
+                        GAME.deck.showDrawPile = true
                     end,
                 },
             },

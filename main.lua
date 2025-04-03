@@ -119,7 +119,16 @@ function GAME:prepareNextLevel()
     -- Combine piles, shuffle and draw new hand
     GAME.deck:resetDrawPile()
     GAME.deck:shuffleDrawPile()
-    GAME.deck:drawCards(GAME.state.handSize)
+    -- first add all sticky cards to the hand
+    for i, card in ipairs(GAME.deck.drawPile) do
+        if card:isSticky() and #GAME.deck.hand < GAME.state.handSize then
+            table.insert(GAME.deck.hand, card)
+            table.remove(GAME.deck.drawPile, i)
+        end
+    end
+    
+    -- then draw the rest
+    GAME.deck:drawCards(GAME.state.handSize - #GAME.deck.hand)
 
     -- apply modifiers  
     for _, modifier in pairs(GAME.game.modifiers) do

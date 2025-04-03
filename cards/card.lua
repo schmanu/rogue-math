@@ -24,6 +24,7 @@ function Card.new(id, x, y, sprite, type)
     self.objectName = "Card"
     self.tooltip = ""
     self.temporary = false
+    self.sticky = false
 
     -- Add animation state
     self.hoverAnimation = {
@@ -50,6 +51,14 @@ end
 
 function Card:isTemporary()
     return self.temporary
+end
+
+function Card:setSticky(sticky)
+    self.sticky = sticky
+end
+
+function Card:isSticky()
+    return self.sticky
 end
 
 
