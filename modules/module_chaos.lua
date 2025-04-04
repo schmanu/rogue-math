@@ -10,15 +10,36 @@ function ChaosModule.new(id, x, y)
 end
 
 function ChaosModule:onStartOfTurn()
-    -- create a random temporary number or operator based on which you have less in your hand
+    -- Filter out cards that are already in autoPlayStack
+    local availableCards = {}
+    for _, card in ipairs(GAME.deck.drawPile) do
+        local isCardInAutoPlayStack = false
+        for _, autoPlayCard in ipairs(GAME.deck.autoPlayStack) do
+            if card == autoPlayCard then
+                isCardInAutoPlayStack = true
+                break
+            end
+        end
+        if not isCardInAutoPlayStack then
+            table.insert(availableCards, card)
+        end
+    end
+
     local cardsPlayed = 0
     local cardTypeRequired = "number"
-    for i, card in ipairs(GAME.deck.drawPile) do
+    if #GAME.deck.autoPlayStack > 0 then
+        local lastCard = GAME.deck.autoPlayStack[#GAME.deck.autoPlayStack]
+        if lastCard.type == "operator" then
+            cardTypeRequired = "number"
+        else
+            cardTypeRequired = "operator"
+        end
+    end
+    for i, card in ipairs(availableCards) do
         local didPlayCard = false
         if cardsPlayed >= 4 then
             break
         end
-        print("Chaos module: trying to play card " .. card.id)
         if cardTypeRequired == "number" then
             if card.type == "number" or card.type == "special" then
                 table.insert(GAME.deck.autoPlayStack, card)

@@ -4,7 +4,9 @@ local BalanceModule = require("modules/module_balance")
 local LessIsMoreModule = require("modules/module_less_more")
 local TutoringModule = require("modules/module_tutoring")
 local ChaosModule = require("modules/module_chaos")
-
+local PowerOfTwoModule = require("modules/module_power_of_two")
+local DivisorModule = require("modules/module_divisor")
+local AdderalModule = require("modules/module_adderal")
 local ModuleLibrary = {}
 ModuleLibrary.__index = ModuleLibrary
 
@@ -17,6 +19,9 @@ function ModuleLibrary.new()
         less_more = "less_more",
         tutoring = "tutoring",
         chaos = "chaos",
+        power_of_two = "power_of_two",
+        divisor = "divisor",
+        adderal = "adderal",
     }
 
     return self
@@ -35,6 +40,12 @@ function ModuleLibrary:createModule(moduleId, x, y)
         return TutoringModule.new(moduleId, x, y)
     elseif moduleId == self.moduleIds.chaos then
         return ChaosModule.new(moduleId, x, y)
+    elseif moduleId == self.moduleIds.power_of_two then
+        return PowerOfTwoModule.new(moduleId, x, y)
+    elseif moduleId == self.moduleIds.divisor then
+        return DivisorModule.new(moduleId, x, y)
+    elseif moduleId == self.moduleIds.adderal then
+        return AdderalModule.new(moduleId, x, y)
     end
 end
 

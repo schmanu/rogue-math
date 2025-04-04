@@ -4,7 +4,7 @@ local Wasteful = setmetatable({}, {__index = Modifier})
 Wasteful.__index = Wasteful
 
 function Wasteful.new()
-    local self = setmetatable(Modifier.new(), Wasteful)
+    local self = setmetatable(Modifier.new("Wasteful"), Wasteful)
     self.name = "Wasteful"
     self.description = "Discard 20% of your deck at the start of the day."
     return self

@@ -4,7 +4,7 @@ local NoDiscards = setmetatable({}, {__index = Modifier})
 NoDiscards.__index = NoDiscards
 
 function NoDiscards.new()
-    local self = setmetatable(Modifier.new(), NoDiscards)
+    local self = setmetatable(Modifier.new("NoDiscards"), NoDiscards)
     self.name = "No Discards"
     self.description = "Start with 0 discards. Target divided by 4."
     return self

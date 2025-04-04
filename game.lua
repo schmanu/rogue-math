@@ -40,6 +40,7 @@ function Game:initializeLevel()
     
     -- Calculate target number
     GAME.state.targetNumber = self:calculateTargetNumber()
+    GAME.state.startNumber = 0
     
     GAME.state.gameState = "playing" -- playing, levelComplete, gameOver
     self.grade:nextRound()
@@ -66,54 +67,87 @@ function Game:calculateGradeDiff(argResult)
         if result == GAME.state.targetNumber then
                 health_diff = 1
         else
-            -- for every time the target was overshot, add 1 health
-            health_diff = math.floor((result / GAME.state.targetNumber)) - 1
+            if self:isModifierActive("HitTheNumber") then
+                -- lose lives based on how much percent it was overshot
+                health_diff = math.floor((1 - (result / GAME.state.targetNumber)) * 16)
+            else
+                -- for every time the target was overshot, add 1 health
+                health_diff = math.floor((result / GAME.state.targetNumber)) - 1
+            end
         end
 
 
     else
         -- lose lives based on how much percent was reached
-        health_diff = math.floor((1 - (result / GAME.state.targetNumber)) * -16)
+        health_diff = math.floor((1 - (result / GAME.state.targetNumber)) * 16) * -1
     end
     return health_diff
 end
 
 function Game:calculateGradeProgress(argResult)
+    local startGrade = GAME.game.grade.grade
     local result = argResult or GAME.calculator:getResult()
-    local gradeStepSize = GAME.state.targetNumber / 16
-    local currentGrade = math.floor((result / GAME.state.targetNumber) * 16)
-    local grade_diff = math.floor((1 - (result / GAME.state.targetNumber)) * -16)
+    local gradeStepSize = (GAME.state.targetNumber - GAME.state.startNumber) / 16
 
-    if self.modifiers["HitTheNumber"] then
-        grade_diff = grade_diff * -1
+
+    local steps = {}
+    for i = 0, 16 do
+        if self:isModifierActive("HitTheNumber") then
+            steps[i] = (i * gradeStepSize) 
+        else
+            steps[i] = GAME.state.startNumber + (i * gradeStepSize) 
+        end
     end
 
-    if (grade_diff < 0) then
-        local predictedGrade = GAME.game.grade.grade + grade_diff
-        local stepsRequired = 1
-        if predictedGrade < 1 then
-            stepsRequired = 2 - predictedGrade
-            currentGrade = 0
-        end
+    local compare = result
+    if self:isModifierActive("HitTheNumber") then
+        -- If we need to hit exactly. We use the difference between target and result
+        compare = GAME.state.targetNumber - math.abs(GAME.state.targetNumber - result)
+    end
 
-        local previousGradePoints = currentGrade * gradeStepSize
-        local progress = (result - previousGradePoints) / (gradeStepSize * stepsRequired)
-        return progress
-    else
-        local overshotBy = result - GAME.state.targetNumber
-        local stepSize = GAME.state.targetNumber
-
-        local increase = math.floor(overshotBy / stepSize)
-        if GAME.game.grade.grade + increase > 16 then
-            return 1
+    -- find current result in steps
+    local currentStep = 0
+    for i = 0, 16 do
+        if compare >= steps[i] then
+            currentStep = i
         else
-            return (overshotBy % stepSize) / stepSize
+            break
         end
+    end
+
+
+    if currentStep < 16 then
+        -- We didnt make it yet
+        local nextVisibleStep = currentStep + 1
+        local newGrade = startGrade + (currentStep - 16)
+        if newGrade < 0 then
+            nextVisibleStep = currentStep - newGrade + 1
+            return compare / steps[nextVisibleStep]
+        end
+
+        return (compare - steps[currentStep]) / (steps[nextVisibleStep] - steps[currentStep])
+    end
+
+    -- We made it
+    local stepSize = gradeStepSize * 16
+    local increase = math.floor(result / stepSize) - 1
+    if GAME.game.grade.grade + increase > 16 then
+        return 1
+    else
+        return (result % stepSize) / stepSize
     end
 end
 
 function Game:onTurnEnd()
     if not GAME.state.gameState == "playing" then return end
+
+    -- end of turn modules
+    if GAME.calculator.modules.slot1 then
+        GAME.calculator.modules.slot1:onEndOfTurn()
+    end
+    if GAME.calculator.modules.slot2 then
+        GAME.calculator.modules.slot2:onEndOfTurn()
+    end
     
     -- apply health diff
     local health_diff = self:calculateGradeDiff()
@@ -167,25 +201,12 @@ function Game:startRewardState()
     GAME.deck:resetDrawPile()
 end
 
-function Game:handleRewardClick(x, y)
-    if not self.rewardState.active then return false end
-    
-    local cardWidth = 120
-    local cardHeight = 180
-    local spacing = 40
-    local startX = (love.graphics.getWidth() - (cardWidth * 3 + spacing * 2)) / 2
-    
-    for i, card in ipairs(self.rewardState.cards) do
-        local cardX = startX + (i-1) * (cardWidth + spacing)
-        local cardY = 200
-        
-        if x >= cardX and x <= cardX + cardWidth and
-           y >= cardY and y <= cardY + cardHeight then
-            self.rewardState.selectedCard = card
+function Game:isModifierActive(modifierId)
+    for _, modifier in pairs(self.modifiers) do
+        if modifier.id == modifierId then
             return true
         end
     end
-    
     return false
 end
 
@@ -195,12 +216,11 @@ function Game:update(dt)
 end
 
 function Game:reset()
-    GAME.state.level = 0
-    self.targetNumber = 0
-    self.rewardState.active = false
-    self.rewardState.cards = {}
-    self.rewardState.selectedCard = nil
+    GAME.state.level = 1
     GAME.state.gameState = "playing"
+    self:initializeLevel()
+    self.grade:reset()
+    self.rewards:reset()
 end
 
 function Game:draw()

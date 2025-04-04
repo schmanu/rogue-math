@@ -12,6 +12,9 @@ local StoreCard = require("cards/store_card")
 local SquareCard = require("cards/square_card")
 local HexCard = require("cards/hex_card")
 local PerfectCard = require("cards/perfect_card")
+local FacultyCard = require("cards/faculty_card")
+local CoshCard = require("cards/cosh_card")
+
 local CardLibrary = {}
 CardLibrary.__index = CardLibrary
 
@@ -41,6 +44,7 @@ function CardLibrary.new()
         op_exp = "op_exp",
         op_concat = "op_concat",
         op_plus1 = "op_plus1",
+        op_shift_left = "op_shift_left",
 
         mod_reverse = "mod_reverse",
         mod_double = "mod_double",
@@ -50,6 +54,8 @@ function CardLibrary.new()
         mod_square = "mod_square",
         mod_hex = "mod_hex",
         mod_perfect = "mod_perfect",
+        mod_faculty = "mod_faculty",
+        mod_cosh = "mod_cosh",
 
         sp_draw3 = "sp_draw3",
     }
@@ -117,6 +123,8 @@ function CardLibrary:createCard(cardId, x, y)
         return OperatorCard.new(cardId, "⊕", x, y)
     elseif cardId == self.cardIds.op_plus1 then
         return PlusOneCard.new(cardId, x, y)
+    elseif cardId == self.cardIds.op_shift_left then
+        return OperatorCard.new(cardId, "<<", x, y)
 
     -- modifiers
     elseif cardId == self.cardIds.mod_reverse then
@@ -135,6 +143,10 @@ function CardLibrary:createCard(cardId, x, y)
         return HexCard.new(cardId, x, y)
     elseif cardId == self.cardIds.mod_perfect then
         return PerfectCard.new(cardId, x, y)
+    elseif cardId == self.cardIds.mod_faculty then
+        return FacultyCard.new(cardId, x, y)
+    elseif cardId == self.cardIds.mod_cosh then
+        return CoshCard.new(cardId, x, y)
     -- special cards
     elseif cardId == self.cardIds.sp_draw3 then
         return Draw3Card.new(cardId, x, y)

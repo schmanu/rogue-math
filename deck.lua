@@ -61,7 +61,6 @@ function Deck:drawCards(numCards)
 end
 
 function Deck:discardCards(numCards)
-    print("Draw pile before discarding: " .. #self.drawPile)
     for i = 1, numCards do
         if #self.drawPile > 0 then
             local nextCard = table.remove(self.drawPile)
@@ -69,7 +68,6 @@ function Deck:discardCards(numCards)
             table.insert(self.discardPile, nextCard)
         end
     end
-    print("Draw pile before discarding: " .. #self.drawPile)
 end    
 
 function Deck:discardCard(card)
@@ -322,7 +320,7 @@ function Deck:draw()
         local numCols = 6
         local padding = 48
         -- Draw black background
-        love.graphics.setColor(0, 0, 0, 0.8)
+        love.graphics.setColor(0, 0, 0, 0.9)
         love.graphics.rectangle("fill", 32, 32, love.graphics.getWidth() - 64, love.graphics.getHeight() - 64)
         love.graphics.setColor(1, 1, 1, 1)
         local x = padding

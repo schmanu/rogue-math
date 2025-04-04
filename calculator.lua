@@ -282,13 +282,7 @@ end
 
 function Calculator:getResult()
     -- Calculate final result from display
-    local result = 0
-    local currentNumber = ""
-    local currentOperator = nil
-    
-    result = self.currentValue
-
-    return result
+    return self.currentValue
  
 end
 

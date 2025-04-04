@@ -16,6 +16,8 @@ function OperatorCard.new(id, value, x, y)
         spriteName = "sub"
     elseif value == "⊕" then
         spriteName = "concat"
+    elseif value == "<<" then
+        spriteName = "shift_left"
     end
     local self = setmetatable(Card.new(id, x, y, "op_" .. spriteName, "operator"), OperatorCard)
     self.value = value
@@ -38,6 +40,8 @@ function OperatorCard:play(calculator)
                 return firstValue ^ secondValue
             elseif self.value == "⊕" then
                 return tonumber(firstValue .. secondValue)
+            elseif self.value == "<<" then
+                return firstValue * (10 ^ secondValue)
             end
             return firstValue
         end

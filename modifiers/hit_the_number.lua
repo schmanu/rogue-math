@@ -4,7 +4,7 @@ local HitTheNumber = setmetatable({}, {__index = Modifier})
 HitTheNumber.__index = HitTheNumber
 
 function HitTheNumber.new()
-    local self = setmetatable(Modifier.new(), HitTheNumber)
+    local self = setmetatable(Modifier.new("HitTheNumber"), HitTheNumber)
     self.name = "Hit the Number"
     self.description = "Must reach exactly.\nOverscoring reduces grade."
     return self

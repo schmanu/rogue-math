@@ -81,6 +81,11 @@ function Module:onStartOfTurn()
     -- can be overridden by subclasses
 end
 
+-- Called when turn ends, but before evaluating the outcome of the turn.
+function Module:onEndOfTurn()
+    -- can be overridden by subclasses
+end
+
 function Module:draw()
     -- Draw card sprite
     love.graphics.setColor(1, 1, 1)
@@ -104,6 +109,12 @@ function Module:draw()
             -- Get screen dimensions
             local screenWidth = love.graphics.getWidth()
             local screenHeight = love.graphics.getHeight()
+
+            if tooltipWidth > screenWidth then
+                scale = screenWidth / tooltipWidth
+                tooltipHeight = tooltipHeight * scale
+                tooltipWidth = screenWidth
+            end
             
             -- Calculate tooltip position centered under module
             local tooltipX = self.x + (self.width/2) - (tooltipWidth/2)
@@ -123,7 +134,7 @@ function Module:draw()
             
             love.graphics.rectangle("fill", tooltipX, tooltipY, tooltipWidth, tooltipHeight)
             love.graphics.setColor(1, 1, 1)
-            love.graphics.print(self.tooltip, tooltipX + padding, tooltipY + padding/2)
+            love.graphics.print(self.tooltip, tooltipX + padding, tooltipY + padding/2, 0, scale)
         end
     else 
     end

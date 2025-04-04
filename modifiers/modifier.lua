@@ -1,8 +1,9 @@
 local Modifier = {}
 Modifier.__index = Modifier
 
-function Modifier.new()
+function Modifier.new(id)
     local self = setmetatable({}, Modifier)
+    self.id = id
     self.name = "Base Modifier"
     self.description = "Base modifier description"
     return self

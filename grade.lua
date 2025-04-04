@@ -85,6 +85,12 @@ function Grade:update(dt)
     end
 end
 
+function Grade:reset()
+    self.grade = 15
+    self.projectedGrade = 15
+    self.projectedGradeProgress = 0
+end
+
 function Grade:updateGrade(difference)
     print("Updating grade by " .. difference)
     self.grade = self.grade + difference

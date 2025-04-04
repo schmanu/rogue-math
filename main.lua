@@ -22,6 +22,7 @@ GAME = {
         gameState = "playing",
         discards = 1,
         handSize = 5,
+        startNumber = 0,
         targetNumber = 0,
         level = 0,
     },
@@ -106,8 +107,12 @@ function GAME:addCardToDrawPile(cardId)
 end
 
 function GAME:resetGame()
+    GAME.seed = math.random(34 ^ 6 - 1)
+    GAME.seedBase32 = GAME:numberToBase32(GAME.seed)
+    math.randomseed(GAME.seed)
     GAME.calculator:reset()
     GAME.game:reset()
+    GAME.deck:reset()
 end
 
 function GAME:prepareNextLevel()
@@ -149,7 +154,8 @@ function love.load()
     love.graphics.setFont(pixelFont)
     
     -- Set the seed
-    GAME.seed = os.time()
+    GAME.seed = math.random(os.time())
+    GAME.seedBase32 = GAME:numberToBase32(GAME.seed)
     math.randomseed(GAME.seed)
 
     -- Initialize game state
@@ -274,7 +280,7 @@ function love.draw()
     
     -- Draw seed (for debugging)
     love.graphics.setColor(0.5, 0.5, 0.5)
-    love.graphics.printf("Seed: " .. GAME.seed, love.graphics.getWidth() - 300, love.graphics.getHeight() - 50, 300, "right")
+    love.graphics.printf("Seed: " .. GAME.seedBase32, love.graphics.getWidth() - 300, love.graphics.getHeight() - 50, 300, "right")
 
     -- Draw game state
     GAME.game:draw()
@@ -404,6 +410,34 @@ function love.keypressed(key)
     elseif key == "r" then
         GAME:resetGame()
     end
+end
+
+-- Add base32 conversion function
+function GAME:numberToBase32(num)
+    local chars = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"  -- Removed I, O to avoid confusion
+    local result = ""
+    while num > 0 do
+        local remainder = num % 34
+        num = math.floor(num / 34)
+        result = chars:sub(remainder + 1, remainder + 1) .. result
+    end
+    result = result == "" and "0" or result
+    -- Zero pad to 6 characters
+    while #result < 6 do
+        result = "0" .. result
+    end
+    return result
+end
+
+function GAME:base32ToNumber(str)
+    local chars = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+    local result = 0
+    for i = 1, #str do
+        local char = str:sub(i,i)
+        local value = chars:find(char) - 1
+        result = result + value * 34 ^ (i-1)
+    end
+    return result
 end
 
 

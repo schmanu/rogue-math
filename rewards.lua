@@ -26,11 +26,10 @@ function Rewards.new()
                 { 
                     name = "Cheat Card - Create a powerful card and reduce grade to E",
                     apply = function(callback)
-                        -- Create the exp card in hand
-                        GAME:addCardToDrawPile("op_exp")
                         -- reduce grade to E
                         GAME.game.grade.grade = math.min(GAME.game.grade.grade, 3)
-                        callback()
+                        GAME.game.rewards:generateSuperRareRewardCards()
+                        GAME.game.rewards.rewardState.rewardType = "cards"
                     end,
                 },  
                 { 
@@ -148,11 +147,19 @@ function Rewards.new()
         },
     }
 
+    self.superRareCards = {
+        "op_exp",
+        "mod_faculty",
+        "mod_cosh",
+    }
+
     self.rewardCards = {
         "op_div",
         "op_mul",
         "op_sub",
         "op_concat",
+        "op_add",
+        "op_shift_left",
         --"op_exp", this operator is too powerful. Maybe we can add it later but somehow restricted
         "op_plus1",
 
@@ -182,9 +189,18 @@ function Rewards.new()
         "less_more",
         "tutoring",
         "chaos",
+        "power_of_two",
+        "divisor",
     }
 
     return self
+end
+
+function Rewards:reset()
+    self.rewardState.active = false
+    self.rewardState.cards = {}
+    self.rewardState.modules = {}
+    self.rewardState.specialReward = nil
 end
 
 function Rewards:prepareRewards()
@@ -213,6 +229,26 @@ function Rewards:generateSpecialReward()
     self.rewardState.modules = {}
     self.rewardState.specialReward = self.specialRewards[random]
     self.rewardState.specialReward.init(self.rewardState.specialReward)
+end
+
+function Rewards:generateSuperRareRewardCards()
+    local available = {}
+    for _, card in ipairs(self.superRareCards) do
+        table.insert(available, card)
+    end
+
+    -- Take first 3 cards
+    self.rewardState.cards = {}
+    local cardWidth = 120
+    local cardHeight = 180
+    local spacing = 40
+    local startX = (love.graphics.getWidth() - (cardWidth * 3 + spacing * 2)) / 2
+    
+    for i = 1, 3 do
+        local cardId = available[i]
+        local card = self.cardLibrary:createCard(cardId, startX + (i-1) * (cardWidth + spacing), 264)
+        table.insert(self.rewardState.cards, card)
+    end
 end
 
 function Rewards:generateRewardCards()
@@ -278,6 +314,8 @@ function Rewards:update(dt)
 end
 
 function Rewards:draw()
+    if not self.rewardState.active then return end
+    
     love.graphics.setColor(0, 0, 0, 0.9)
     love.graphics.rectangle("fill", 32, 200 - 16, love.graphics.getWidth() - 64, 480)
     love.graphics.setColor(1, 1, 1)
@@ -332,9 +370,9 @@ function Rewards:handleRewardClick(x, y)
     elseif self.rewardState.rewardType == "special" then
         if self.rewardState.specialReward.hoveredOption then
             self.rewardState.specialReward.hoveredOption.apply(function()
-                self.rewardState.active = false
                 GAME:prepareNextLevel()
             end)
+            self.rewardState.active = false
             return true
         end
     end
