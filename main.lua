@@ -10,6 +10,7 @@ local Shaders = require("shaders")
 local CardLibrary = require("cards/card_library")
 local Game = require("game")
 local Deck = require("deck")
+local Menu = require("menu")
 
 GAME = {
     stats = {
@@ -19,7 +20,7 @@ GAME = {
         },
     },
     state = {
-        gameState = "playing",
+        gameState = "menu",
         discards = 1,
         handSize = 5,
         startNumber = 0,
@@ -77,7 +78,8 @@ GAME = {
             love.graphics.setColor(1, 1, 1)
             love.graphics.printf("Discard", self.x, self.y + 10, self.width, "center")
         end
-    }
+    },
+    menu = nil,
 }
 
 function GAME:createCard(cardId, x, y)    
@@ -152,31 +154,37 @@ function love.load()
     -- Load pixel font
     local pixelFont = love.graphics.newFont("sprites/PixelFont.ttf", 16)
     love.graphics.setFont(pixelFont)
-    
-    -- Set the seed
-    GAME.seed = math.random(os.time())
-    GAME.seedBase32 = GAME:numberToBase32(GAME.seed)
-    math.randomseed(GAME.seed)
 
     -- Initialize game state
     GAME.game = Game.new()
     GAME.game.cardLibrary = GAME.cardLibrary  -- Pass card library reference
 
+    -- Initialize menu
+    GAME.menu = Menu.new()
+
     -- Initialize deck
-    GAME.deck:reset()
+    GAME.deck = Deck.new()
     
     -- Initialize calculator
     GAME.calculator = Calculator.new(392, 64, GAME.game)
-    
-    GAME.game:initializeLevel()
-    GAME:prepareNextLevel()
     
     -- Load assets
     Assets.load()
     Shaders.load()
 end
 
+function GAME:startGame()
+    GAME.game:initializeLevel()
+    GAME:prepareNextLevel()
+    GAME:resetGame()
+end
+
+
 function love.update(dt)
+    if GAME.state.gameState == "menu" then
+        GAME.menu:update(dt)
+        return
+    end
 
     -- Get mouse position
     local mx, my = love.mouse.getPosition()
@@ -240,6 +248,11 @@ function love.update(dt)
 end
 
 function love.draw()
+    if GAME.state.gameState == "menu" then
+        GAME.menu:draw()
+        return
+    end
+
     if GAME.state.gameState == "gameOver" then
         love.graphics.draw(Assets.gameOverSprite, 0, 0)
         love.graphics.setColor(0,0,0,0.5)
@@ -296,6 +309,12 @@ function love.draw()
 end
 
 function love.mousepressed(x, y, button)
+    if GAME.state.gameState == "menu" then
+        if GAME.menu:mousepressed(x, y, button) then
+            return
+        end
+    end
+
     if button == 1 then  -- Left click 
         -- Check if clicking discard button
         if GAME.state.discards > 0 and GAME.discardButton:containsPoint(x, y) then
@@ -406,7 +425,8 @@ end
 
 function love.keypressed(key)
     if key == "escape" then
-        love.event.quit()
+       -- Go back to menu
+       GAME.state.gameState = "menu"
     elseif key == "r" then
         GAME:resetGame()
     end
