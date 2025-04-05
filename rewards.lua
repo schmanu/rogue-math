@@ -53,6 +53,7 @@ function Rewards.new()
                             GAME:addCardToDrawPile(card.id)
                             GAME.deck.cardSelectionCallback = nil
                             GAME.deck.showDrawPile = false
+                            self.rewardState.active = false
                             callback()
                         end
                         GAME.deck.showDrawPile = true
@@ -66,6 +67,7 @@ function Rewards.new()
                             GAME.deck:discardCard(card)
                             GAME.deck.cardSelectionCallback = nil
                             GAME.deck.showDrawPile = false
+                            self.rewardState.active = false
                             callback()
                         end
                         GAME.deck.showDrawPile = true
@@ -79,6 +81,7 @@ function Rewards.new()
                             card:setModifier(cardValue * 2 - card.value)
                             GAME.deck.cardSelectionCallback = nil
                             GAME.deck.showDrawPile = false
+                            self.rewardState.active = false
                             callback()
                         end
                         GAME.deck.showDrawPile = true
@@ -91,6 +94,7 @@ function Rewards.new()
                             card:setSticky(true)
                             GAME.deck.cardSelectionCallback = nil
                             GAME.deck.showDrawPile = false
+                            self.rewardState.active = false
                             callback()
                         end
                         GAME.deck.showDrawPile = true
@@ -191,6 +195,7 @@ function Rewards.new()
         "chaos",
         "power_of_two",
         "divisor",
+        "adderal"
     }
 
     return self
@@ -370,9 +375,9 @@ function Rewards:handleRewardClick(x, y)
     elseif self.rewardState.rewardType == "special" then
         if self.rewardState.specialReward.hoveredOption then
             self.rewardState.specialReward.hoveredOption.apply(function()
+                self.rewardState.active = false
                 GAME:prepareNextLevel()
             end)
-            self.rewardState.active = false
             return true
         end
     end

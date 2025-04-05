@@ -156,15 +156,17 @@ function Game:onTurnEnd()
     -- apply potential modifiers
     self:evaluateResult(GAME.calculator:getResult())
 
-
-    
-    if self.grade.grade > 1 then
+    -- Check for game over or victory
+    if self.grade.grade <= 1 then
+        -- Game over
+        GAME.state.gameState = "gameOver"
+    elseif GAME.state.level >= 20 then
+        -- Victory!
+        GAME.state.gameState = "gameWon"
+    elseif self.grade.grade > 1 then
         -- Level complete
         GAME.state.gameState = "levelComplete"
         GAME.game:startRewardState()
-    else
-        -- Game over
-        GAME.state.gameState = "gameOver"
     end
 end
 
@@ -217,6 +219,8 @@ end
 
 function Game:reset()
     GAME.state.level = 1
+    GAME.state.handSize = 5
+    GAME.state.discards = 1
     GAME.state.gameState = "playing"
     self:initializeLevel()
     self.grade:reset()

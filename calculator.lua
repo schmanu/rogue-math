@@ -311,13 +311,18 @@ function Calculator:calculateResult(value)
     return result
 end
 
-function Calculator:reset()
+function Calculator:reset(fullReset)
     self.display = ""
     self.currentValue = 0
     self.currentOperation = nil
     self.operatorMode = nil
     self.expectedInputType = "number"
     self.animationState.active = false
+
+    if fullReset then
+        self.modules.slot1 = nil
+        self.modules.slot2 = nil
+    end
 end
 
 function Calculator:setExpectedInputType(type)

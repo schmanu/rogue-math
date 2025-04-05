@@ -17,7 +17,9 @@ function HexCard:play(calculator)
             -- Convert to number
             -- Clear the display and add the reversed value
             calculator:clear()
-            calculator:addInput(tonumber(currentValue, 16))
+            -- Convert to string and remove any scientific notation
+            local valueStr = string.format("%.0f", currentValue)
+            calculator:addInput(tonumber(valueStr, 16))
             return true
         end
     end

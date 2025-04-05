@@ -61,7 +61,7 @@ function Menu.new()
         {
             text = "Back",
             x = 512 - 128,
-            y = 384 + 128,
+            y = 384 + 256,
             width = 256,
             height = 50,
             isVisible = function()
@@ -89,9 +89,12 @@ function Menu:update(dt)
 end
 
 function Menu:draw()
-    -- Draw title
     love.graphics.setColor(1, 1, 1)
-    love.graphics.printf("Rogue Math", 0, 100, 512, "center", 0, 2, 2)
+
+    -- Draw title
+    if not self.showingAchievements then
+        love.graphics.printf("Rogue Math", 0, 100, 512, "center", 0, 2, 2)
+    end
     
     if self.showingAchievements then
         GAME.achievements:drawMenu()

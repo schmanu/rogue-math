@@ -28,6 +28,9 @@ end
 function OperatorCard:play(calculator)
     if not self.disabled then
         local operation = function(firstValue, secondValue)
+            if (firstValue == math.huge or secondValue == math.huge) then
+                return math.huge
+            end
             if self.value == "+" then
                 return firstValue + secondValue
             elseif self.value == "-" then

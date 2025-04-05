@@ -12,7 +12,8 @@ function Grade.new(x, y)
 
     -- Grades go from A+ to F, starting from A
     -- F, D-, D, D+, C-, C, C+, B-, B, B+, A-, A, A+
-    self.grade = 15
+    self.previousGrade = 1
+    self.grade = 1
     self.projectedGrade = nil
     self.projectedGradeProgress = 0
 
@@ -44,7 +45,10 @@ function Grade.new(x, y)
 end
 
 function Grade:nextRound()
+    print("Grade: next round")
+    self.previousGrade = self.grade
     self.gradeProjectionAnimation.currentScore = 0
+    print(self.previousGrade, self.grade)
 end
 
 function Grade:update(dt)
@@ -61,6 +65,10 @@ function Grade:update(dt)
     local currentScore = self.gradeProjectionAnimation.currentScore
     local targetScore = self.gradeProjectionAnimation.targetScore
     local progress = dt * self.gradeProjectionAnimation.speed
+
+    if (currentScore == math.huge) then
+        currentScore = 1.7976931348623157e+308
+    end
     
     if math.abs(currentScore - targetScore) > 0.001 then -- Reduced threshold
         -- Use smooth easing function with stronger easing
@@ -108,25 +116,28 @@ function Grade:draw()
     love.graphics.setColor(1, 0, 0.301)
     love.graphics.printf(self.gradeLabels[self.grade], self.x + 56 + 48, self.y + 132, 56, "center")
     
-    
-    love.graphics.setColor(1, 1, 1)
-    love.graphics.setColor(1, 0, 0.301)
-    love.graphics.printf(self.gradeLabels[self.projectedGrade], self.x, self.y + 224, 43, "right")
-    if self.projectedGrade < 16 then
-        love.graphics.printf(self.gradeLabels[self.projectedGrade + 1], self.x + 209, self.y + 224, 256, "left")
-    end
-
     -- add a progress bar
-    love.graphics.setColor(0, 0, 0)
-    love.graphics.rectangle("fill", self.x + 48 - 2, self.y + 226 - 2, 152 + 4, 16 + 4)
-    if self.projectedGrade < self.grade then
+    if GAME.state.gameState == "playing" then
+        love.graphics.setColor(1, 1, 1)
         love.graphics.setColor(1, 0, 0.301)
-        love.graphics.rectangle("fill", self.x + 48, self.y + 226, 152 * self.projectedGradeProgress, 16)
-    else
-        love.graphics.setColor(0, 0.89, 0.21)
-        love.graphics.rectangle("fill", self.x + 48, self.y + 226, 152 * (self.projectedGradeProgress), 16)
+        love.graphics.printf(self.gradeLabels[self.projectedGrade], self.x, self.y + 224, 43, "right")
+        if self.projectedGrade < 16 then
+            love.graphics.printf(self.gradeLabels[self.projectedGrade + 1], self.x + 209, self.y + 224, 256, "left")
+        end
+
+
+        love.graphics.setColor(0, 0, 0)
+        love.graphics.rectangle("fill", self.x + 48 - 2, self.y + 226 - 2, 152 + 4, 16 + 4)
+        if self.projectedGrade < self.grade then
+            love.graphics.setColor(1, 0, 0.301)
+            love.graphics.rectangle("fill", self.x + 48, self.y + 226, 152 * self.projectedGradeProgress, 16)
+        else
+            love.graphics.setColor(0, 0.89, 0.21)
+            love.graphics.rectangle("fill", self.x + 48, self.y + 226, 152 * (self.projectedGradeProgress), 16)
+        end
     end
     love.graphics.setColor(1, 1, 1)
+
 end
 
 return Grade 

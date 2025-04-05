@@ -19,6 +19,65 @@ function Achievements.new()
             isConditionMet = function()
                 return GAME.state.level >= 5 and GAME.state.gameState == "levelComplete"
             end
+        },
+        {
+            id = "valedictorian",
+            name = "Valedictorian",
+            description = "Win with a grade of A+",
+            isConditionMet = function()
+                return GAME.game.grade.grade == 16 and GAME.state.gameState == "gameWon"
+            end
+        },
+        {
+            id = "graduate",
+            name = "Graduate",
+            description = "Win with any grade",
+            isConditionMet = function()
+                return GAME.state.gameState == "gameWon"
+            end
+        },
+        {
+            id = "latebloomer",
+            name = "Late Bloomer",
+            description = "Win with a grade of less than C",
+            isConditionMet = function()
+                return GAME.game.grade.grade < 9 and GAME.state.gameState == "gameWon"
+            end
+        },
+        {
+            id = "infinity",
+            name = "Beyond Infinity",
+            description = "Reach infinity score",
+            isConditionMet = function()
+                return GAME.calculator.currentValue == math.huge
+            end
+        },
+        {
+            id="chaotic",
+            name = "Chaotic",
+            description = "Win whilst using the chaos module",
+            isConditionMet = function()
+                if GAME.state.gameState == "gameWon" then
+                    return (GAME.calculator.modules.slot1 ~= nil and GAME.calculator.modules.slot1.id == "chaos") or (GAME.calculator.modules.slot2 ~= nil and GAME.calculator.modules.slot2.id == "chaos")
+                end 
+                return false
+            end
+        },
+        {
+            id="overachiever",
+            name = "Overachiever",
+            description = "Increase your grade from E- to A+ in one day",
+            isConditionMet = function()
+                return GAME.game.grade.previousGrade == 1 and GAME.game.grade.grade == 16
+            end
+        },
+        {
+            id="numbagoup",
+            name = "Numba go up",
+            description = "Score an e-score",
+            isConditionMet = function()
+                return string.find(GAME.calculator.display, "e+") ~= nil or string.find(GAME.calculator.display, "E+") ~= nil
+            end
         }
     }
     
@@ -29,8 +88,17 @@ function Achievements.new()
     self.animation = {
         active = false,
         progress = 0,
-        duration = 5,  -- seconds
+        duration = 6,  -- seconds
         elapsed = 0
+    }
+
+    -- Tooltip state
+    self.hoveredAchievement = nil
+    self.tooltip = {
+        x = 0,
+        y = 0,
+        width = 400,
+        padding = 16
     }
     
     return self
@@ -63,6 +131,39 @@ function Achievements:update(dt)
             self.animation.active = false
         end
     end
+    -- Check if achievement is being hovered
+    local mouseX, mouseY = love.mouse.getPosition()
+    self.hoveredAchievement = nil
+    
+    for i, achievement in ipairs(self.achievements) do
+        local achievementY = self.y + (i-1) * 60 + 96
+        local isUnlocked = self.unlocked[achievement.id]
+        
+        if mouseX >= self.x and 
+           mouseX <= self.x + 400 and 
+           mouseY >= achievementY and 
+           mouseY <= achievementY + 50 then
+            if isUnlocked then
+                self.hoveredAchievement = achievement
+            end
+            break
+        end
+    end
+
+    -- Update tooltip position
+    if self.hoveredAchievement then
+        local mouseX, mouseY = love.mouse.getPosition()
+        self.tooltip.x = mouseX + 20
+        self.tooltip.y = mouseY + 20
+        
+        -- Keep tooltip on screen
+        if self.tooltip.x + self.tooltip.width > love.graphics.getWidth() then
+            self.tooltip.x = mouseX - self.tooltip.width - 20
+        end
+        if self.tooltip.y + 100 > love.graphics.getHeight() then
+            self.tooltip.y = mouseY - 100 - 20
+        end
+    end
 end
 
 function Achievements:startAnimation(achievement)
@@ -79,7 +180,7 @@ function Achievements:draw()
         
         -- Draw background
         love.graphics.setColor(0, 0, 0, 0.8 * alpha)
-        love.graphics.rectangle("fill", self.x, self.y, 384 + 32, 128 + 32)
+        love.graphics.rectangle("fill", self.x, self.y, 512 + 32, 128 + 32)
         
         -- Draw achievement sprite
         love.graphics.setColor(1, 1, 1, alpha)
@@ -87,25 +188,27 @@ function Achievements:draw()
         
         -- Draw text
         love.graphics.setColor(1, 1, 1, alpha)
-        love.graphics.printf("Achievement Unlocked!", self.x + 100 + 48, self.y + 32, 280, "left")
+        love.graphics.printf("Achievement Unlocked!", self.x + 100 + 24, self.y + 24, 512 - 88, "left")
         love.graphics.setColor(Assets.colors.green.dark[1], Assets.colors.green.dark[2], Assets.colors.green.dark[3], alpha)
-        love.graphics.printf(self.currentAchievement.name, self.x + 100 + 48, self.y + 80, 280, "left")
+        love.graphics.printf(self.currentAchievement.name, self.x + 100 + 24, self.y + 68, 512 - 88, "left")
 
         -- Draw description in half size
         love.graphics.setColor(1, 1, 1, alpha)  
-        love.graphics.printf(self.currentAchievement.description, self.x + 100 + 48, self.y + 112, 280, "left", 0, 0.75, 0.75)
+        love.graphics.printf(self.currentAchievement.description, self.x + 100 + 24, self.y + 100, (512 - 88) * 1.25, "left", 0, 0.75, 0.75)
 
     end
 end
 
 function Achievements:drawMenu()
+    local offsetY = 96
     -- Draw title
     love.graphics.setColor(1, 1, 1)
-    love.graphics.printf("Achievements", self.x, self.y - 50, 400, "center")
+    love.graphics.printf("Achievements", self.x, self.y - 50 + offsetY, 400, "center")
     
     -- Draw achievements
     for i, achievement in ipairs(self.achievements) do
         local isUnlocked = self.unlocked[achievement.id]
+        local achievementY = self.y + (i-1) * 60 + offsetY
         
         -- Draw achievement background
         if isUnlocked then
@@ -113,11 +216,44 @@ function Achievements:drawMenu()
         else
             love.graphics.setColor(0.3, 0.3, 0.3)
         end
-        love.graphics.rectangle("fill", self.x, self.y + (i-1) * 60, 400, 50)
+        love.graphics.rectangle("fill", self.x, achievementY, 400, 50)
         
         -- Draw achievement text
         love.graphics.setColor(1, 1, 1)
-        love.graphics.printf(achievement.name, self.x + 20, self.y + (i-1) * 60 + 15, 360, "left")
+        if isUnlocked then
+            love.graphics.printf(achievement.name, self.x + 20, achievementY + 15, 360, "left")
+        else
+            love.graphics.printf("???", self.x + 20, achievementY + 15, 360, "left")
+        end
+    end
+
+    -- Draw tooltip if hovering over an unlocked achievement
+    if self.hoveredAchievement then
+        -- Draw tooltip background
+        love.graphics.setColor(0, 0, 0, 0.9)
+        love.graphics.rectangle("fill", 
+            self.tooltip.x, 
+            self.tooltip.y, 
+            self.tooltip.width, 
+            100)
+        
+        -- Draw tooltip border
+        love.graphics.setColor(0.2, 0.8, 0.2)
+        love.graphics.rectangle("line", 
+            self.tooltip.x, 
+            self.tooltip.y, 
+            self.tooltip.width, 
+            100)
+        
+        -- Draw achievement description
+        love.graphics.setColor(1, 1, 1)
+        love.graphics.printf(self.hoveredAchievement.description,
+            self.tooltip.x + self.tooltip.padding,
+            self.tooltip.y + self.tooltip.padding,
+            self.tooltip.width - self.tooltip.padding * 2,
+            "left")
+    else
+        self.hoveredAchievement = nil
     end
 end
 

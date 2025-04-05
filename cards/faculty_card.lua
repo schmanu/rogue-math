@@ -17,6 +17,9 @@ function FacultyCard:play(calculator)
 
         local facultyValue = 1
         for i = 1, currentValue do
+            if facultyValue == math.huge then
+                break
+            end
             facultyValue = facultyValue * i
         end
         calculator:clear()

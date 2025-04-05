@@ -12,6 +12,7 @@ local Game = require("game")
 local Deck = require("deck")
 local Menu = require("menu")
 local Achievements = require("achievements")
+local GameOver = require("gameover")
 
 GAME = {
     stats = {
@@ -19,6 +20,12 @@ GAME = {
             cardsPlayed = 0,
             lastCardsPlayed = {},
         },
+        global = {
+            runsWon = 0,
+            runsLost = 0,
+
+
+        }
     },
     state = {
         gameState = "menu",
@@ -82,6 +89,7 @@ GAME = {
     },
     menu = nil,
     achievements = nil,
+    gameOver = nil,  -- Will be initialized in love.load
 }
 
 function GAME:createCard(cardId, x, y)    
@@ -115,7 +123,7 @@ function GAME:resetGame()
     GAME.seed = math.random(34 ^ 6 - 1)
     GAME.seedBase32 = GAME:numberToBase32(GAME.seed)
     math.randomseed(GAME.seed)
-    GAME.calculator:reset()
+    GAME.calculator:reset(true)
     GAME.game:reset()
     GAME.deck:reset()
 end
@@ -123,7 +131,7 @@ end
 function GAME:prepareNextLevel()
     GAME.stats.round.cardsPlayed = 0
     GAME.stats.round.lastCardsPlayed = {}
-    GAME.calculator:reset()
+    GAME.calculator:reset(false)
     GAME.game:startNextLevel()
 
     -- Combine piles, shuffle and draw new hand
@@ -174,6 +182,9 @@ function love.load()
     -- Initialize achievements
     GAME.achievements = Achievements.new()
     
+    -- Initialize game over screen
+    GAME.gameOver = GameOver.new()
+    
     -- Load assets
     Assets.load()
     Shaders.load()
@@ -185,10 +196,28 @@ function GAME:startGame()
     GAME:resetGame()
 end
 
-
 function love.update(dt)
+    -- Always Update achievements
+    GAME.achievements:update(dt)
+
     if GAME.state.gameState == "menu" then
         GAME.menu:update(dt)
+        return
+    end
+
+
+    if GAME.state.gameState == "gameOver" or GAME.state.gameState == "gameWon" then
+        GAME.gameOver:update(dt)
+        return
+    end
+
+    if GAME.state.gameState == "gameWon" then
+        -- Update button hover state
+        local buttonX = love.graphics.getWidth() / 2 - 128
+        local buttonY = love.graphics.getHeight() / 2 + 100
+        local mouseX, mouseY = love.mouse.getPosition()
+        GAME.menu.buttons[1].hovered = (mouseX >= buttonX and mouseX <= buttonX + 256 and 
+                                      mouseY >= buttonY and mouseY <= buttonY + 50)
         return
     end
 
@@ -251,25 +280,21 @@ function love.update(dt)
             card:setDisabled(true)
         end
     end
-
-    -- Update achievements
-    GAME.achievements:update(dt)
 end
 
 function love.draw()
+
     if GAME.state.gameState == "menu" then
         GAME.menu:draw()
+        -- Always draw achievements
+        GAME.achievements:draw()
         return
     end
 
-    if GAME.state.gameState == "gameOver" then
-        love.graphics.draw(Assets.gameOverSprite, 0, 0)
-        love.graphics.setColor(0,0,0,0.5)
-        love.graphics.rectangle("fill", 32, love.graphics.getHeight() / 2 - 32, love.graphics.getWidth() - 64, 196)
-        love.graphics.setColor(1, 1, 1)
-        love.graphics.printf("You were sent to boarding school due to your bad grades.", 0, love.graphics.getHeight() / 2, love.graphics.getWidth(), "center")
-        love.graphics.printf("Days Survived: " .. GAME.state.level - 1, 0, love.graphics.getHeight() / 2 + 64, love.graphics.getWidth(), "center")
-        love.graphics.printf("Press R to restart", 0, love.graphics.getHeight() / 2 + 96, love.graphics.getWidth(), "center")
+    if GAME.state.gameState == "gameOver" or GAME.state.gameState == "gameWon" then
+        GAME.gameOver:draw()
+        -- Always draw achievements
+        GAME.achievements:draw()
         return
     end
     
@@ -322,7 +347,12 @@ end
 
 function love.mousepressed(x, y, button)
     if GAME.state.gameState == "menu" then
-        if GAME.menu:mousepressed(x, y, button) then
+        GAME.menu:mousepressed(x, y, button)
+        return
+    end
+
+    if GAME.state.gameState == "gameOver" or GAME.state.gameState == "gameWon" then
+        if GAME.gameOver:mousepressed(x, y, button) then
             return
         end
     end

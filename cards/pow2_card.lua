@@ -7,6 +7,7 @@ function PowerOf2Card.new(id, x, y)
     self.type = "number"
     self.tooltip = "Number Square Card\n\nDoubles its value for every card played this turn."
     self.valueModifier = 2
+    self.value = 0
     return self
 end
 
