@@ -3,6 +3,7 @@ Menu.__index = Menu
 
 function Menu.new()
     local self = setmetatable({}, Menu)
+    self.showingAchievements = false
     self.buttons = {
         {
             text = "New Game",
@@ -11,7 +12,7 @@ function Menu.new()
             width = 256,
             height = 50,
             isVisible = function()
-                return GAME.seed == nil
+                return GAME.seed == nil and not self.showingAchievements
             end,
             action = function()
                 GAME:startGame()
@@ -24,7 +25,7 @@ function Menu.new()
             width = 256,
             height = 50,
             isVisible = function()
-                return GAME.seed ~= nil
+                return GAME.seed ~= nil and not self.showingAchievements
             end,
             action = function()
                 GAME.state.gameState = "playing"
@@ -38,10 +39,10 @@ function Menu.new()
             height = 50,
             enabled = false,
             isVisible = function()
-                return true
+                return not self.showingAchievements
             end,
             action = function()
-                -- Will be implemented later
+                self.showingAchievements = true
             end
         },
         {
@@ -51,10 +52,23 @@ function Menu.new()
             width = 256,
             height = 50,
             isVisible = function()
-                return true
+                return not self.showingAchievements
             end,
             action = function()
                 love.event.quit()
+            end
+        },
+        {
+            text = "Back",
+            x = 512 - 128,
+            y = 384 + 128,
+            width = 256,
+            height = 50,
+            isVisible = function()
+                return self.showingAchievements
+            end,
+            action = function()
+                self.showingAchievements = false
             end
         }
     }
@@ -67,8 +81,10 @@ function Menu:update(dt)
     
     -- Update button hover states
     for _, button in ipairs(self.buttons) do
-        button.hovered = mx >= button.x and mx <= button.x + button.width and
-                        my >= button.y and my <= button.y + button.height
+        if button.isVisible() then
+            button.hovered = mx >= button.x and mx <= button.x + button.width and
+                            my >= button.y and my <= button.y + button.height
+        end
     end
 end
 
@@ -77,13 +93,14 @@ function Menu:draw()
     love.graphics.setColor(1, 1, 1)
     love.graphics.printf("Rogue Math", 0, 100, 512, "center", 0, 2, 2)
     
+    if self.showingAchievements then
+        GAME.achievements:drawMenu()
+    end
     -- Draw buttons
     for _, button in ipairs(self.buttons) do
         if button.isVisible() then
             -- Button background
-            if button.enabled == false then
-                love.graphics.setColor(0.3, 0.3, 0.3)
-            elseif button.hovered then
+            if button.hovered then
                 love.graphics.setColor(0.2, 0.8, 0.2)
             else
                 love.graphics.setColor(0.1, 0.7, 0.1)
@@ -100,7 +117,7 @@ end
 function Menu:mousepressed(x, y, button)
     if button == 1 then  -- Left click
         for _, menuButton in ipairs(self.buttons) do
-            if menuButton.hovered and (menuButton.enabled == nil or menuButton.enabled) and menuButton.isVisible() then
+            if menuButton.hovered and menuButton.isVisible() then
                 menuButton.action()
                 return true
             end

@@ -2,6 +2,10 @@ local Assets = {}
 
 -- Card colors and styles
 Assets.colors = {
+    green = {
+        dark = {0, 0.53, 0.318, 1.0},
+        light = {0, 0.894, 0.588, 1.0},
+    },
     number = {
         background = {0.7, 0.8, 1.0, 1.0},  -- Light blue
         border = {0.3, 0.4, 0.6, 1.0},      -- Darker blue
@@ -36,6 +40,7 @@ Assets.calculatorSprites = {
 }
 
 Assets.gradeSprite = love.graphics.newImage("sprites/grade.png")
+Assets.achievementSprite = love.graphics.newImage("sprites/achievement_unlock.png")
 
 -- Card dimensions
 Assets.card = {

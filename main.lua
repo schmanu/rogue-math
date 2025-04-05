@@ -11,6 +11,7 @@ local CardLibrary = require("cards/card_library")
 local Game = require("game")
 local Deck = require("deck")
 local Menu = require("menu")
+local Achievements = require("achievements")
 
 GAME = {
     stats = {
@@ -80,6 +81,7 @@ GAME = {
         end
     },
     menu = nil,
+    achievements = nil,
 }
 
 function GAME:createCard(cardId, x, y)    
@@ -109,6 +111,7 @@ function GAME:addCardToDrawPile(cardId)
 end
 
 function GAME:resetGame()
+    math.randomseed(os.time())
     GAME.seed = math.random(34 ^ 6 - 1)
     GAME.seedBase32 = GAME:numberToBase32(GAME.seed)
     math.randomseed(GAME.seed)
@@ -167,6 +170,9 @@ function love.load()
     
     -- Initialize calculator
     GAME.calculator = Calculator.new(392, 64, GAME.game)
+    
+    -- Initialize achievements
+    GAME.achievements = Achievements.new()
     
     -- Load assets
     Assets.load()
@@ -245,6 +251,9 @@ function love.update(dt)
             card:setDisabled(true)
         end
     end
+
+    -- Update achievements
+    GAME.achievements:update(dt)
 end
 
 function love.draw()
@@ -306,6 +315,9 @@ function love.draw()
     if GAME.draggedElement then
         GAME.draggedElement:draw()
     end
+
+    -- Draw achievements
+    GAME.achievements:draw()
 end
 
 function love.mousepressed(x, y, button)
