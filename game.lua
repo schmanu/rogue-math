@@ -160,9 +160,11 @@ function Game:onTurnEnd()
     if self.grade.grade <= 1 then
         -- Game over
         GAME.state.gameState = "gameOver"
+        GAME.stats.global.runsLost = GAME.stats.global.runsLost + 1
     elseif GAME.state.level >= 20 then
         -- Victory!
         GAME.state.gameState = "gameWon"
+        GAME.stats.global.runsWon = GAME.stats.global.runsWon + 1
     elseif self.grade.grade > 1 then
         -- Level complete
         GAME.state.gameState = "levelComplete"
@@ -191,8 +193,8 @@ end
 function Game:startNextLevel()
     -- Increment level and initialize new level
     GAME.state.level = GAME.state.level + 1
-    GAME.state.handSize = 5
-    GAME.state.discards = 1
+    GAME.state.handSize = GAME.state.baseHandSize
+    GAME.state.discards = GAME.state.baseDiscards
     self:initializeLevel()
 end
 

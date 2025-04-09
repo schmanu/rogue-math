@@ -1,6 +1,7 @@
 local CardLibrary = require("cards/card_library")
 local Assets = require("assets")
 local Shaders = require("shaders")
+local CombinedCard = require("cards/combined_card")
 
 local Deck = {}
 Deck.__index = Deck
@@ -312,13 +313,13 @@ function Deck:draw()
     -- Draw all cards of draw pile in a grid layout in the center of the screen
     if self.showDrawPile then
         -- Draw cards in the top area of the screen with a 64 pixel padding
-        local cardSpacing = 100
-        local cardWidth = 60
-        local cardHeight = 90
-        local numCards = #self.drawPile
-        local numRows = math.ceil(numCards / 3)
-        local numCols = 6
         local padding = 48
+        local cardHeight = 192
+        local numCards = #self.drawPile
+        local numRows = 3
+        local numCols = math.ceil(numCards / numRows)
+        local cardSpacing = math.max(100, math.ceil((love.graphics.getWidth() - 64 - 96) / numCols))
+
         -- Draw black background
         love.graphics.setColor(0, 0, 0, 0.9)
         love.graphics.rectangle("fill", 32, 32, love.graphics.getWidth() - 64, love.graphics.getHeight() - 64)
@@ -332,10 +333,10 @@ function Deck:draw()
             card.drawY = y
             card.y = y
             card:draw()
-            x = x + cardWidth + cardSpacing
+            x = x + cardSpacing
             if i % numCols == 0 then
                 x = padding
-                y = y + cardHeight + cardSpacing + padding
+                y = y + cardHeight + 48 
             end
 
         end

@@ -13,6 +13,7 @@ local Deck = require("deck")
 local Menu = require("menu")
 local Achievements = require("achievements")
 local GameOver = require("gameover")
+local lume = require("libs/lume")
 
 GAME = {
     stats = {
@@ -23,13 +24,13 @@ GAME = {
         global = {
             runsWon = 0,
             runsLost = 0,
-
-
         }
     },
     state = {
         gameState = "menu",
+        baseDiscards = 1,
         discards = 1,
+        baseHandSize = 5,
         handSize = 5,
         startNumber = 0,
         targetNumber = 0,
@@ -38,7 +39,6 @@ GAME = {
     uiState = {
         hoveredElement = nil,
     },
-    availableModules = {},
     deck = Deck.new(),
     cardLibrary = CardLibrary.new(),
     calculator = nil,
@@ -159,6 +159,9 @@ function GAME:prepareNextLevel()
 
     -- Enable discard button
     GAME.discardButton.enabled = true
+
+    -- Save game
+    GAME:saveGame()
 end
 
 function love.load()
@@ -181,6 +184,9 @@ function love.load()
     
     -- Initialize achievements
     GAME.achievements = Achievements.new()
+
+    -- Load save game
+    GAME:loadGame()
     
     -- Initialize game over screen
     GAME.gameOver = GameOver.new()
@@ -474,6 +480,14 @@ function love.keypressed(key)
     end
 end
 
+function love.wheelmoved(x, y)
+    if GAME.state.gameState == "menu" and GAME.menu.showingAchievements then
+        if GAME.achievements:wheelmoved(x, y) then
+            return
+        end
+    end
+end
+
 -- Add base32 conversion function
 function GAME:numberToBase32(num)
     local chars = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"  -- Removed I, O to avoid confusion
@@ -502,4 +516,32 @@ function GAME:base32ToNumber(str)
     return result
 end
 
+function GAME:saveGame()
+    local saveData = {
+        unlockedAchievements = GAME.achievements.unlocked,
+        stats = GAME.stats.global
+    }
+
+    print("trying to save " .. lume.serialize(saveData))
+
+    local success, message =love.filesystem.write("save.txt", lume.serialize(saveData))
+    if success then 
+        print ('file created in' .. love.filesystem.getIdentity())
+    else 
+        print ('file not created: '..message)
+    end
+end
+
+function GAME:loadGame()
+    local saveFile = love.filesystem.read("save.txt")
+    if saveFile == nil then
+        return
+    end
+    local saveData = lume.deserialize(saveFile)
+
+    if saveData then
+        GAME.achievements.unlocked = saveData.unlockedAchievements
+        GAME.stats.global = saveData.stats
+    end
+end
 

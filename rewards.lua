@@ -31,18 +31,25 @@ function Rewards.new()
                         GAME.game.rewards:generateSuperRareRewardCards()
                         GAME.game.rewards.rewardState.rewardType = "cards"
                     end,
-                },  
-                { 
-                    name = "Combine two cards",
-                    apply = function(callback)
-                        -- TODO: Implement this
-                        callback()
-                    end,
                 },                
                 { 
-                    name = "Improve your grade",
+                    name = "Improve your grade by 3 steps",
                     apply = function(callback)
                         GAME.game.grade:updateGrade(3)
+                        callback()
+                    end,
+                },
+                { 
+                    name = "Hand size +1",
+                    apply = function(callback)
+                        GAME.state.baseHandSize = GAME.state.baseHandSize + 1
+                        callback()
+                    end,
+                },
+                { 
+                    name = "Discards +1",   
+                    apply = function(callback)
+                        GAME.state.baseDiscards = GAME.state.baseDiscards + 1
                         callback()
                     end,
                 },
@@ -87,7 +94,7 @@ function Rewards.new()
                         GAME.deck.showDrawPile = true
                     end,
                 },
-                { 
+                {
                     name = "Make a card sticky (always in starting hand)",
                     apply = function(callback)
                         GAME.deck.cardSelectionCallback = function(card)

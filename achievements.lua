@@ -21,6 +21,30 @@ function Achievements.new()
             end
         },
         {
+            id = "win_5_games",
+            name = "5-Star",
+            description = "Win 5 games",
+            isConditionMet = function()
+                return GAME.stats.global.runsWon >= 5
+            end
+        },
+        {
+            id = "win_20_games",
+            name = "Genius",
+            description = "Win 20 games",
+            isConditionMet = function()
+                return GAME.stats.global.runsWon >= 20
+            end
+        },
+        {
+            id = "lose_5_games",
+            name = "Consistency",
+            description = "Lose 5 games",
+            isConditionMet = function()
+                return GAME.stats.global.runsLost >= 5
+            end
+        },
+        {
             id = "valedictorian",
             name = "Valedictorian",
             description = "Win with a grade of A+",
@@ -100,6 +124,18 @@ function Achievements.new()
         width = 400,
         padding = 16
     }
+
+    -- Scrolling state
+    self.scroll = {
+        offset = 0,
+        maxOffset = 0,
+        visibleItems = 8,  -- Increased from 6 to 8
+        itemHeight = 60,
+        scrollbar = {
+            width = 10,
+            padding = 15  -- Increased from 5 to 15 to move scrollbar further right
+        }
+    }
     
     return self
 end
@@ -110,6 +146,7 @@ function Achievements:update(dt)
         if not self.unlocked[achievement.id] and achievement.isConditionMet() then
             self.unlocked[achievement.id] = true
             self:startAnimation(achievement)
+            GAME:saveGame()
         end
     end
     
@@ -131,19 +168,23 @@ function Achievements:update(dt)
             self.animation.active = false
         end
     end
+
+    -- Update max scroll offset
+    self.scroll.maxOffset = math.max(0, (#self.achievements - self.scroll.visibleItems) * self.scroll.itemHeight)
+    self.scroll.offset = math.min(self.scroll.maxOffset, math.max(0, self.scroll.offset))
+
     -- Check if achievement is being hovered
     local mouseX, mouseY = love.mouse.getPosition()
     self.hoveredAchievement = nil
     
     for i, achievement in ipairs(self.achievements) do
-        local achievementY = self.y + (i-1) * 60 + 96
-        local isUnlocked = self.unlocked[achievement.id]
+        local achievementY = self.y + (i-1) * self.scroll.itemHeight + 96 - self.scroll.offset
         
         if mouseX >= self.x and 
            mouseX <= self.x + 400 and 
            mouseY >= achievementY and 
            mouseY <= achievementY + 50 then
-            if isUnlocked then
+            if self.unlocked[achievement.id] then
                 self.hoveredAchievement = achievement
             end
             break
@@ -152,7 +193,6 @@ function Achievements:update(dt)
 
     -- Update tooltip position
     if self.hoveredAchievement then
-        local mouseX, mouseY = love.mouse.getPosition()
         self.tooltip.x = mouseX + 20
         self.tooltip.y = mouseY + 20
         
@@ -199,16 +239,27 @@ function Achievements:draw()
     end
 end
 
+function Achievements:wheelmoved(x, y)
+    if y ~= 0 then
+        self.scroll.offset = self.scroll.offset - y * 30  -- Scroll speed
+        return true
+    end
+    return false
+end
+
 function Achievements:drawMenu()
     local offsetY = 96
     -- Draw title
     love.graphics.setColor(1, 1, 1)
     love.graphics.printf("Achievements", self.x, self.y - 50 + offsetY, 400, "center")
     
+    -- Enable scissor to clip achievements list
+    love.graphics.setScissor(self.x, self.y + offsetY, 400, self.scroll.visibleItems * self.scroll.itemHeight)
+    
     -- Draw achievements
     for i, achievement in ipairs(self.achievements) do
         local isUnlocked = self.unlocked[achievement.id]
-        local achievementY = self.y + (i-1) * 60 + offsetY
+        local achievementY = self.y + (i-1) * self.scroll.itemHeight + offsetY - self.scroll.offset
         
         -- Draw achievement background
         if isUnlocked then
@@ -216,15 +267,44 @@ function Achievements:drawMenu()
         else
             love.graphics.setColor(0.3, 0.3, 0.3)
         end
-        love.graphics.rectangle("fill", self.x, achievementY, 400, 50)
+        love.graphics.rectangle("fill", self.x, achievementY, 400 - self.scroll.scrollbar.width - self.scroll.scrollbar.padding, 50)  -- Adjusted width to account for scrollbar
         
         -- Draw achievement text
         love.graphics.setColor(1, 1, 1)
         if isUnlocked then
-            love.graphics.printf(achievement.name, self.x + 20, achievementY + 15, 360, "left")
+            love.graphics.printf(achievement.name, self.x + 20, achievementY + 15, 360 - self.scroll.scrollbar.width - self.scroll.scrollbar.padding, "left")  -- Adjusted width
         else
-            love.graphics.printf("???", self.x + 20, achievementY + 15, 360, "left")
+            love.graphics.printf("???", self.x + 20, achievementY + 15, 360 - self.scroll.scrollbar.width - self.scroll.scrollbar.padding, "left")  -- Adjusted width
         end
+    end
+    
+    -- Disable scissor
+    love.graphics.setScissor()
+
+    -- Draw scrollbar if needed
+    if self.scroll.maxOffset > 0 then
+        local scrollbarHeight = (self.scroll.visibleItems * self.scroll.itemHeight) * 
+                              (self.scroll.visibleItems * self.scroll.itemHeight / 
+                              (#self.achievements * self.scroll.itemHeight))
+        local scrollbarY = self.y + offsetY + 
+                         (self.scroll.offset / self.scroll.maxOffset) * 
+                         (self.scroll.visibleItems * self.scroll.itemHeight - scrollbarHeight)
+        
+        -- Draw scrollbar track
+        love.graphics.setColor(0.2, 0.2, 0.2)
+        love.graphics.rectangle("fill", 
+            self.x + 400 - self.scroll.scrollbar.width - self.scroll.scrollbar.padding,
+            self.y + offsetY,
+            self.scroll.scrollbar.width,
+            self.scroll.visibleItems * self.scroll.itemHeight)
+        
+        -- Draw scrollbar thumb
+        love.graphics.setColor(0.4, 0.4, 0.4)
+        love.graphics.rectangle("fill", 
+            self.x + 400 - self.scroll.scrollbar.width - self.scroll.scrollbar.padding,
+            scrollbarY,
+            self.scroll.scrollbar.width,
+            scrollbarHeight)
     end
 
     -- Draw tooltip if hovering over an unlocked achievement

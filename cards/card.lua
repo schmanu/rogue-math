@@ -45,6 +45,16 @@ function Card.new(id, x, y, sprite, type)
     return self
 end
 
+function Card:serialize()
+    return {
+        id = self.id,
+        sticky = self.sticky,
+        temporary = self.temporary,
+        value = self.value,
+        valueModifier = self.valueModifier,
+    }
+end
+
 function Card:setTemporary(temporary)
     self.temporary = temporary
 end
@@ -236,16 +246,20 @@ function Card:onRoundStart()
 
 end
 
+function Card:drawCardFront()
+    local sprite = Assets.cardSprites[self.sprite]
+    love.graphics.draw(sprite, self.drawX, self.drawY, 0)
+end
+
 function Card:draw()
     -- Draw card sprite
     love.graphics.setColor(1, 1, 1)
     local sprite = Assets.cardSprites[self.sprite]
     if sprite then
         local spriteWidth, spriteHeight = sprite:getDimensions()
-        local scale = 1
         -- Update card dimensions to match sprite scaled up by 2
-        self.width = spriteWidth * scale
-        self.height = spriteHeight * scale
+        self.width = spriteWidth
+        self.height = spriteHeight
         
         -- Save the current graphics state
         love.graphics.push()
@@ -281,8 +295,9 @@ function Card:draw()
         else
             Shaders.cardShader:send("mousePos", {0, 0})
         end
-        -- Draw sprite scaled up by 2
-        love.graphics.draw(sprite, self.drawX, self.drawY, 0, scale, scale)
+
+        self:drawCardFront()
+
         
         -- Restore the graphics state
         love.graphics.setShader()
