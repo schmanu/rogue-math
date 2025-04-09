@@ -158,39 +158,34 @@ function Rewards.new()
         },
     }
 
-    self.superRareCards = {
-        "op_exp",
-        "mod_faculty",
-        "mod_cosh",
-    }
 
-    self.rewardCards = {
+
+    self.commonCards = {
         "op_div",
         "op_mul",
         "op_sub",
-        "op_concat",
         "op_add",
-        "op_shift_left",
-        --"op_exp", this operator is too powerful. Maybe we can add it later but somehow restricted
-        "op_plus1",
-
         "num_random",
         "num_0001",
-        "num_100",
-        "num_pow2",
-
+        "op_plus1",
         "mod_prime",
         "mod_double",
-        "mod_reverse",
         "mod_inverse",  
         "mod_store",
-        "mod_square",
+    }
+
+    self.uncommonCards = {
+        "op_concat",
+        "num_100",
+        "num_pow2",
         "mod_hex",
+        "mod_reverse",
+        "mod_square",
         "mod_perfect",
-
+    }  
+    self.rareCards = {
+        "op_shift_left",
         "sp_draw3",
-
-
     }
 
     self.rewardModules = {
@@ -204,7 +199,12 @@ function Rewards.new()
         "divisor",
         "adderal"
     }
-
+    
+    self.superRareCards = {
+        "op_exp",
+        "mod_faculty",
+        "mod_cosh",
+    }
     return self
 end
 
@@ -264,9 +264,33 @@ function Rewards:generateSuperRareRewardCards()
 end
 
 function Rewards:generateRewardCards()
+    -- Create a pool of available cards based on rarity
     local available = {}
-    for _, card in ipairs(self.rewardCards) do
+    
+    -- Helper function to get a card based on rarity roll
+    local function getCardFromRoll(roll)
+        print("Picking card from roll: " .. roll)
+        if roll <= 2 then
+            return self.superRareCards[math.random(#self.superRareCards)]
+        elseif roll <= 15 then
+            return self.rareCards[math.random(#self.rareCards)]
+        elseif roll <= 45 then
+            return self.uncommonCards[math.random(#self.uncommonCards)]
+        else
+            return self.commonCards[math.random(#self.commonCards)]
+        end
+    end
+
+    -- Add 3 cards based on rarity rolls
+    for i = 1, 3 do
+        local roll = math.random(100)
+        local card = getCardFromRoll(roll)
         table.insert(available, card)
+    end
+    
+    -- If no cards were selected (unlikely but possible), fallback to common cards
+    if #available == 0 then
+        available = self.commonCards
     end
     
     -- Shuffle available cards
