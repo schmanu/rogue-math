@@ -2,8 +2,8 @@ local Card = require("cards/card")
 local PrimeCard = setmetatable({}, {__index = Card})
 PrimeCard.__index = PrimeCard
 
-function PrimeCard.new(id, x, y)
-    local self = setmetatable(Card.new(id, x, y, "mod_prime", "modifier"), PrimeCard)
+function PrimeCard.new(id, x, y, rarity)
+    local self = setmetatable(Card.new(id, x, y, "mod_prime", "modifier", rarity), PrimeCard)
     self.type = "modifier"  -- New type for special cards
     self.tooltip = "Prime Card\n\nSets the calculator's value to the next prime number"
     return self

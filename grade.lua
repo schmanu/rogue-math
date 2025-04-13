@@ -94,6 +94,7 @@ function Grade:update(dt)
 end
 
 function Grade:reset()
+    self.previousGrade = 15
     self.grade = 15
     self.projectedGrade = 15
     self.projectedGradeProgress = 0

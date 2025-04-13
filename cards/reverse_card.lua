@@ -2,8 +2,8 @@ local Card = require("cards/card")
 local ReverseCard = setmetatable({}, {__index = Card})
 ReverseCard.__index = ReverseCard
 
-function ReverseCard.new(id, x, y)
-    local self = setmetatable(Card.new(id, x, y, "mod_reverse", "modifier"), ReverseCard)
+function ReverseCard.new(id, x, y, rarity)
+    local self = setmetatable(Card.new(id, x, y, "mod_reverse", "modifier", rarity), ReverseCard)
     self.type = "modifier" 
     self.tooltip = "Reverse Card\n\nReverses the current value on the calculator."
     return self

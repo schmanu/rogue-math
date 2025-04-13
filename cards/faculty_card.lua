@@ -2,8 +2,8 @@ local Card = require("cards/card")
 local FacultyCard = setmetatable({}, {__index = Card})
 FacultyCard.__index = FacultyCard
 
-function FacultyCard.new(id, x, y)
-    local self = setmetatable(Card.new(id, x, y, "mod_faculty", "modifier"), FacultyCard)
+function FacultyCard.new(id, x, y, rarity)
+    local self = setmetatable(Card.new(id, x, y, "mod_faculty", "modifier", rarity), FacultyCard)
     self.type = "modifier"
     self.tooltip = "Faculty Card\n\nComputes and sets calculator to the factorial of the current value."
     return self

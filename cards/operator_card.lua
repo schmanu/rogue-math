@@ -2,7 +2,7 @@ local Card = require("cards/card")
 local OperatorCard = setmetatable({}, {__index = Card})
 OperatorCard.__index = OperatorCard
 
-function OperatorCard.new(id, value, x, y)
+function OperatorCard.new(id, value, x, y, rarity)
     local spriteName = value
     if value == "+" then
         spriteName = "plus"
@@ -19,7 +19,7 @@ function OperatorCard.new(id, value, x, y)
     elseif value == "<<" then
         spriteName = "shift_left"
     end
-    local self = setmetatable(Card.new(id, x, y, "op_" .. spriteName, "operator"), OperatorCard)
+    local self = setmetatable(Card.new(id, x, y, "op_" .. spriteName, "operator", rarity), OperatorCard)
     self.value = value
     self.tooltip = "Operator Card\n\nApplies the " .. value .. " operator. \nA number card must be played afterwards."
     return self

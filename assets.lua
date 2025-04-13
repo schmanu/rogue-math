@@ -103,7 +103,9 @@ function Assets.load()
     Assets.cardSprites["op_concat"] = love.graphics.newImage("sprites/cards/op_concat.png")
     Assets.cardSprites["op_plus1"] = love.graphics.newImage("sprites/cards/op_plus1.png")
     Assets.cardSprites["op_shift_left"] = love.graphics.newImage("sprites/cards/op_shift_left.png")
-    
+    Assets.cardSprites["op_plusplus"] = love.graphics.newImage("sprites/cards/op_plusplus.png")
+    Assets.cardSprites["op_exp_diff"] = love.graphics.newImage("sprites/cards/op_exp_diff.png")
+
     -- Modifiers
     Assets.cardSprites["mod_x2"] = love.graphics.newImage("sprites/cards/mod_x2.png")
     Assets.cardSprites["mod_reverse"] = love.graphics.newImage("sprites/cards/mod_reverse.png")
@@ -115,6 +117,7 @@ function Assets.load()
     Assets.cardSprites["mod_perfect"] = love.graphics.newImage("sprites/cards/mod_perfect.png")
     Assets.cardSprites["mod_faculty"] = love.graphics.newImage("sprites/cards/mod_faculty.png")
     Assets.cardSprites["mod_cosh"] = love.graphics.newImage("sprites/cards/mod_cosh.png")
+    Assets.cardSprites["mod_mirror"] = love.graphics.newImage("sprites/cards/mod_mirror.png")
 
     -- Special cards
     Assets.cardSprites["sp_draw3"] = love.graphics.newImage("sprites/cards/sp_draw3.png")
@@ -130,6 +133,14 @@ function Assets.load()
     Assets.moduleSprites["module_power_of_two"] = love.graphics.newImage("sprites/modules/module_power_of_two.png")
     Assets.moduleSprites["module_divisor"] = love.graphics.newImage("sprites/modules/module_divisor.png")
     Assets.moduleSprites["module_adderal"] = love.graphics.newImage("sprites/modules/module_adderal.png")
+
+
+    -- Card decorators
+    Assets.cardDecorators = {}
+    Assets.cardDecorators["sticky"] = love.graphics.newImage("sprites/cards/sticky.png")
+    Assets.cardDecorators["uncommon"] = love.graphics.newImage("sprites/cards/uncommon.png")
+    Assets.cardDecorators["rare"] = love.graphics.newImage("sprites/cards/rare.png")
+    Assets.cardDecorators["superrare"] = love.graphics.newImage("sprites/cards/superrare.png")
 
     return true
 end

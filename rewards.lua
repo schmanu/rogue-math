@@ -171,7 +171,7 @@ function Rewards.new()
         "mod_prime",
         "mod_double",
         "mod_inverse",  
-        "mod_store",
+        "op_plusplus",
     }
 
     self.uncommonCards = {
@@ -182,10 +182,13 @@ function Rewards.new()
         "mod_reverse",
         "mod_square",
         "mod_perfect",
+        "mod_store",
+        "mod_mirror",
     }  
     self.rareCards = {
         "op_shift_left",
         "sp_draw3",
+        "op_exp_diff",
     }
 
     self.rewardModules = {
@@ -266,26 +269,55 @@ end
 function Rewards:generateRewardCards()
     -- Create a pool of available cards based on rarity
     local available = {}
+    local usedCards = {}
     
-    -- Helper function to get a card based on rarity roll
+    -- Helper function to get a unique card based on rarity roll
     local function getCardFromRoll(roll)
-        print("Picking card from roll: " .. roll)
-        if roll <= 2 then
-            return self.superRareCards[math.random(#self.superRareCards)]
-        elseif roll <= 15 then
-            return self.rareCards[math.random(#self.rareCards)]
-        elseif roll <= 45 then
-            return self.uncommonCards[math.random(#self.uncommonCards)]
+        local cardPool
+        if roll <= 1 then
+            cardPool = self.superRareCards
+        elseif roll <= 20 then
+            cardPool = self.rareCards
+        elseif roll <= 60 then
+            cardPool = self.uncommonCards
         else
-            return self.commonCards[math.random(#self.commonCards)]
+            cardPool = self.commonCards
         end
+        
+        -- Filter out already used cards
+        local validCards = {}
+        for _, card in ipairs(cardPool) do
+            if not usedCards[card] then
+                table.insert(validCards, card)
+            end
+        end
+        
+        -- If no valid cards in rarity, try next rarity down
+        if #validCards == 0 then
+            if cardPool == self.superRareCards then
+                return getCardFromRoll(11) -- Try rare
+            elseif cardPool == self.rareCards then
+                return getCardFromRoll(41) -- Try uncommon
+            elseif cardPool == self.uncommonCards then
+                return getCardFromRoll(100) -- Try common
+            else
+                return nil -- No cards left
+            end
+        end
+        
+        local card = validCards[math.random(#validCards)]
+        usedCards[card] = true
+        return card
     end
 
-    -- Add 3 cards based on rarity rolls
+    -- Add 3 unique cards based on rarity rolls
     for i = 1, 3 do
-        local roll = math.random(100)
+        local roll = math.random(200)
+        print("Reward card roll: " .. roll)
         local card = getCardFromRoll(roll)
-        table.insert(available, card)
+        if card then
+            table.insert(available, card)
+        end
     end
     
     -- If no cards were selected (unlikely but possible), fallback to common cards

@@ -119,6 +119,12 @@ function GAME:addCardToDrawPile(cardId)
 end
 
 function GAME:resetGame()
+    -- reset some state
+    GAME.state.baseHandSize = 5
+    GAME.state.baseDiscards = 1
+    GAME.state.handSize = 5
+    GAME.state.discards = 1
+
     math.randomseed(os.time())
     GAME.seed = math.random(34 ^ 6 - 1)
     GAME.seedBase32 = GAME:numberToBase32(GAME.seed)
@@ -126,6 +132,8 @@ function GAME:resetGame()
     GAME.calculator:reset(true)
     GAME.game:reset()
     GAME.deck:reset()
+
+
 end
 
 function GAME:prepareNextLevel()

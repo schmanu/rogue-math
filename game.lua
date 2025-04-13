@@ -161,10 +161,13 @@ function Game:onTurnEnd()
         -- Game over
         GAME.state.gameState = "gameOver"
         GAME.stats.global.runsLost = GAME.stats.global.runsLost + 1
+
+        GAME:saveGame()
     elseif GAME.state.level >= 20 then
         -- Victory!
         GAME.state.gameState = "gameWon"
         GAME.stats.global.runsWon = GAME.stats.global.runsWon + 1
+        GAME:saveGame()
     elseif self.grade.grade > 1 then
         -- Level complete
         GAME.state.gameState = "levelComplete"

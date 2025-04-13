@@ -2,8 +2,8 @@ local Card = require("cards/card")
 local RandomCard = setmetatable({}, {__index = Card})
 RandomCard.__index = RandomCard
 
-function RandomCard.new(id, x, y)
-    local self = setmetatable(Card.new(id, x, y, "num_rand", "number"), RandomCard)
+function RandomCard.new(id, x, y, rarity)
+    local self = setmetatable(Card.new(id, x, y, "num_rand", "number", rarity), RandomCard)
     self.type = "number"
     self.tooltip = "Random Card\n\nTypes a random number between 1 and 16 into the calculator when played"
     self.valueModifier = 0

@@ -4,7 +4,7 @@ local Shaders = require("shaders")
 local Card = {}
 Card.__index = Card
 
-function Card.new(id, x, y, sprite, type)
+function Card.new(id, x, y, sprite, type, rarity)
     local self = setmetatable({}, Card)
     self.id = id
     self.x = x
@@ -25,6 +25,7 @@ function Card.new(id, x, y, sprite, type)
     self.tooltip = ""
     self.temporary = false
     self.sticky = false
+    self.rarity = rarity
 
     -- Add animation state
     self.hoverAnimation = {
@@ -251,6 +252,19 @@ function Card:drawCardFront()
     love.graphics.draw(sprite, self.drawX, self.drawY, 0)
 end
 
+function Card:drawDecorators()
+
+    -- draw rarity decorator
+    local decorator = Assets.cardDecorators[self.rarity]
+    if decorator then
+        love.graphics.draw(decorator, self.drawX, self.drawY, 0)
+    end
+
+    if self.sticky then
+        love.graphics.draw(Assets.cardDecorators["sticky"], self.drawX + self.width - 16 * 4, self.drawY, 0)
+    end
+end
+
 function Card:draw()
     -- Draw card sprite
     love.graphics.setColor(1, 1, 1)
@@ -297,7 +311,7 @@ function Card:draw()
         end
 
         self:drawCardFront()
-
+        self:drawDecorators()
         
         -- Restore the graphics state
         love.graphics.setShader()

@@ -13,7 +13,8 @@ function AdderalModule:onCardPlayed(card)
     print("Adderal Module:onCardPlayed " .. card.id)
     -- if the last cards played were a number and a division card, divide the target number by the same amount
     if card.id == "op_add"
-    or card.id == "op_plus1" then
+    or card.id == "op_plus1"
+    or card.id == "op_plusplus" then
         local doubleValue = GAME.calculator:getResult() * 2
         GAME.calculator:clear()
         GAME.calculator:addInput(doubleValue)

@@ -2,8 +2,8 @@ local Card = require("cards/card")
 local LoadCard = setmetatable({}, {__index = Card})
 LoadCard.__index = LoadCard
 
-function LoadCard.new(id, x, y, value)
-    local self = setmetatable(Card.new(id, x, y, "num_load", "number"), LoadCard)
+function LoadCard.new(id, x, y, value, rarity)
+    local self = setmetatable(Card.new(id, x, y, "num_load", "number", rarity), LoadCard)
     self.type = "number"
     self.value = value
     self.valueModifier = 0

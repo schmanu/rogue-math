@@ -23,7 +23,7 @@ function Tabs.new(x, y)
         isAnimating = false
     }
 
-    self.modules = { self.moduleLibrary:createModule("chaos", 0, 0) }
+    self.modules = { }
     return self
 end
 

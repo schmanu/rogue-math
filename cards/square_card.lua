@@ -2,8 +2,8 @@ local Card = require("cards/card")
 local SquareCard = setmetatable({}, {__index = Card})
 SquareCard.__index = SquareCard
 
-function SquareCard.new(id, x, y)
-    local self = setmetatable(Card.new(id, x, y, "mod_square", "modifier"), SquareCard)
+function SquareCard.new(id, x, y, rarity)
+    local self = setmetatable(Card.new(id, x, y, "mod_square", "modifier", rarity), SquareCard)
     self.type = "modifier"
     self.tooltip = "Square Card\n\nSquares the current value of the calculator"
     return self

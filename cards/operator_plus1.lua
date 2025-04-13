@@ -2,8 +2,8 @@ local Card = require("cards/card")
 local PlusOneCard = setmetatable({}, {__index = Card})
 PlusOneCard.__index = PlusOneCard
 
-function PlusOneCard.new(id, x, y)
-    local self = setmetatable(Card.new(id, x, y, "op_plus1", "operator"), PlusOneCard)
+function PlusOneCard.new(id, x, y, rarity)
+    local self = setmetatable(Card.new(id, x, y, "op_plus1", "operator", rarity), PlusOneCard)
     self.tooltip = "Plus one Card\n\nApplies the + operator. \nAdds a temporary 1 to your hand."
     return self
 end

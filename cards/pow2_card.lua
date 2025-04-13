@@ -2,8 +2,8 @@ local Card = require("cards/card")
 local PowerOf2Card = setmetatable({}, {__index = Card})
 PowerOf2Card.__index = PowerOf2Card
 
-function PowerOf2Card.new(id, x, y)
-    local self = setmetatable(Card.new(id, x, y, "num_pow2", "number"), PowerOf2Card)
+function PowerOf2Card.new(id, x, y, rarity)
+    local self = setmetatable(Card.new(id, x, y, "num_pow2", "number", rarity), PowerOf2Card)
     self.type = "number"
     self.tooltip = "Number Square Card\n\nDoubles its value for every card played this turn."
     self.valueModifier = 2
