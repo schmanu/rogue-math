@@ -7,6 +7,8 @@ local ChaosModule = require("modules/module_chaos")
 local PowerOfTwoModule = require("modules/module_power_of_two")
 local DivisorModule = require("modules/module_divisor")
 local AdderalModule = require("modules/module_adderal")
+local TimesSquareModule = require("modules/module_times_square")
+
 local ModuleLibrary = {}
 ModuleLibrary.__index = ModuleLibrary
 
@@ -22,6 +24,7 @@ function ModuleLibrary.new()
         power_of_two = "power_of_two",
         divisor = "divisor",
         adderal = "adderal",
+        times_square = "times_square",
     }
 
     return self
@@ -46,6 +49,8 @@ function ModuleLibrary:createModule(moduleId, x, y)
         return DivisorModule.new(moduleId, x, y)
     elseif moduleId == self.moduleIds.adderal then
         return AdderalModule.new(moduleId, x, y)
+    elseif moduleId == self.moduleIds.times_square then
+        return TimesSquareModule.new(moduleId, x, y)
     end
 end
 

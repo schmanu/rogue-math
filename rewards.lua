@@ -190,7 +190,14 @@ function Rewards.new()
         "sp_draw3",
         "op_exp_diff",
     }
+    
+    self.superRareCards = {
+        "op_exp",
+        "mod_faculty",
+        "mod_cosh",
+    }
 
+    
     self.rewardModules = {
         "infinity",
         "count",
@@ -200,14 +207,10 @@ function Rewards.new()
         "chaos",
         "power_of_two",
         "divisor",
-        "adderal"
+        "adderal",
+        "times_square",
     }
-    
-    self.superRareCards = {
-        "op_exp",
-        "mod_faculty",
-        "mod_cosh",
-    }
+
     return self
 end
 
@@ -215,6 +218,7 @@ function Rewards:reset()
     self.rewardState.active = false
     self.rewardState.cards = {}
     self.rewardState.modules = {}
+    self.rewardState.rewardType = nil
     self.rewardState.specialReward = nil
 end
 

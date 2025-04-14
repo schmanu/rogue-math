@@ -49,7 +49,7 @@ end
 function Game:calculateTargetNumber()
     local weekFactor = 2
     local week = math.floor((GAME.state.level - 1) / 5) + 1
-    local baseNumber = (10 ^ ((1 + week) / 2)) * weekFactor ^ (week - 1)
+    local baseNumber = (10 ^ ((1 + week) / 2)) * (weekFactor) ^ ((week - 1) * weekFactor)
 
     local dayFactor = 1.3
 
@@ -78,8 +78,10 @@ function Game:calculateGradeDiff(argResult)
 
 
     else
+        local totalDistance = GAME.state.targetNumber - GAME.state.startNumber
+        local resultDistance = totalDistance - math.abs(GAME.state.targetNumber - result)
         -- lose lives based on how much percent was reached
-        health_diff = math.floor((1 - (result / GAME.state.targetNumber)) * 16) * -1
+        health_diff = math.floor((1 - (resultDistance / totalDistance)) * 16) * -1
     end
     return health_diff
 end

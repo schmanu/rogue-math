@@ -133,6 +133,7 @@ function Assets.load()
     Assets.moduleSprites["module_power_of_two"] = love.graphics.newImage("sprites/modules/module_power_of_two.png")
     Assets.moduleSprites["module_divisor"] = love.graphics.newImage("sprites/modules/module_divisor.png")
     Assets.moduleSprites["module_adderal"] = love.graphics.newImage("sprites/modules/module_adderal.png")
+    Assets.moduleSprites["module_times_square"] = love.graphics.newImage("sprites/modules/module_times_square.png")
 
 
     -- Card decorators

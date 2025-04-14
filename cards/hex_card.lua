@@ -12,28 +12,29 @@ end
 function HexCard:play(calculator)
     if not self.disabled then
         -- Get the current display value
-        local currentValue = calculator.currentValue
-        if currentValue ~= "" then
-            -- Convert to number
-            -- Clear the display and add the reversed value
-            calculator:clear()
-            -- Split into integer and decimal parts using math operations
-            local intPart = math.floor(currentValue)
-            local decPart = currentValue - intPart
-            
-            -- Convert integer part to hex
-            local intValue = tonumber(intPart, 16) or 0
-            
-            -- Convert decimal part to hex if it exists
-            local decValue = 0
-            if decPart ~= "" then
-                decValue = tonumber(decPart, 16) or 0
-            end
-            
-            -- Combine the parts
-            calculator:addInput(tonumber(intValue .. "." .. decValue))
-            return true
+        local currentValue = calculator:getResult()
+        -- Split into integer and decimal parts using math operations
+        local intPart = math.floor(currentValue)
+        local decPart = currentValue - intPart
+        
+        -- Convert integer part to hex
+        local intValue = tonumber(intPart, 16) or 0
+        
+        -- Convert decimal part to hex if it exists
+        local decValue = 0
+        if decPart ~= "" then
+            decValue = tonumber(decPart, 16) or 0
         end
+        
+        -- Combine the parts
+        calculator:clear()
+        local result = intValue
+        if decValue > 0 then
+            result = result + (decValue / math.pow(10, tostring(decValue):len()))
+        end
+        calculator:addInput(result)
+        return true
+        
     end
     return false
 end
